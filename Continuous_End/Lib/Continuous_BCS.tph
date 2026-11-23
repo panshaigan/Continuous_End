@@ -175,8 +175,14 @@ ACTION_IF Continuous_Coran = 1 AND (MOD_IS_INSTALLED ~CORAN.TP2~ ~0~) AND NOT (M
 	OUTER_SET Continuous_Coran = 2
 END
 	// Branwen
-ACTION_IF Continuous_Branwen = 1 AND (MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~5~) BEGIN
-	OUTER_SET Continuous_Branwen = 2
+ACTION_IF Continuous_Branwen = 1 AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~5~) BEGIN
+	ACTION_IF MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~ AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~10~ BEGIN
+		WARN ~Both BG2 Branwen mods are installed. Install only one Branwen to enable her continuity patch.~
+	END ELSE ACTION_IF MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~ BEGIN
+		OUTER_SET Continuous_Branwen = 2
+	END ELSE ACTION_IF MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~10~ BEGIN
+		OUTER_SET Continuous_Branwen = 3
+	END
 END
 	// Isra
 ACTION_IF Continuous_Isra = 1  AND (MOD_IS_INSTALLED ~ISRA.TP2~ ~0~ AND MOD_IS_INSTALLED ~ISRA_BG2.TP2~ ~0~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~7~) BEGIN

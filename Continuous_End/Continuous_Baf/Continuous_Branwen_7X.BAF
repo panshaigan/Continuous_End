@@ -1,0 +1,38 @@
+IF
+	Global("BRANWExists","AR0900",0)
+	GlobalLT("Chapter","GLOBAL",20)
+	BeenInParty("Branwen")
+	!Dead("Branwen")
+	!StateCheck("Branwen",STATE_REALLY_DEAD)
+	!InPartyAllowDead("Branwen")
+THEN
+	RESPONSE #100
+		SetGlobal("BRANWExists","AR0900",1)
+		ActionOverride("Branwen",ChangeAIScript("7XBRAN",OVERRIDE))
+		ActionOverride("Branwen",ChangeAIScript("SHOUTDLG",DEFAULT))
+		ActionOverride("Branwen",SetDialog("7XBRAN"))
+		MoveGlobal("AR0900","Branwen",[2435.1264])
+		ActionOverride("Branwen",Face(3))
+		ChangeEnemyAlly("Branwen",NEUTRAL)
+		ChangeSpecifics("Branwen",ALLIES)
+		ActionOverride("Branwen",SetGlobal("BranInParty","LOCALS",0))
+		ActionOverride("Branwen",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("Branwen",SetNumTimesTalkedTo(0))
+		GiveItemCreate("BGSX80","Branwen",0,0,0)
+		Continue()
+END
+
+IF
+	Global("BRANWExists","AR0900",0)
+	GlobalLT("Chapter","GLOBAL",20)
+	!BeenInParty("Branwen")
+	!Dead("Branwen")
+	!StateCheck("Branwen",STATE_REALLY_DEAD)
+	!InMyArea("Branwen")
+THEN
+	RESPONSE #100
+		SetGlobal("BRANWExists","AR0900",1)
+		CreateCreature("7XCRE5",[2435.1264],3)
+		ActionOverride("Branwen",MakeGlobalOverride())
+		Continue()
+END

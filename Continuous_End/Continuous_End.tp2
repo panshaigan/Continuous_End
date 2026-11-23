@@ -176,11 +176,12 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 
 ///////////
 
-BEGIN ~Continuous Branwen for EET (Install after Branwen BG2 mod)~
+BEGIN ~Continuous Branwen for EET (Install after either BG2 Branwen mod)~
 DESIGNATED 5
 LABEL ~Continuous_Branwen_for_EET~
 REQUIRE_PREDICATE GAME_IS ~eet~ ~EET need to be installed.~
-REQUIRE_PREDICATE MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~  ~Branwen BG2 need to be installed~
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~ OR MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~10~) ~Install Branwen for BGII or the Branwen component of BG1 NPCs for SoA and ToB first.~
+REQUIRE_PREDICATE NOT (MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~ AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~10~) ~Install only one BG2 Branwen mod to enable her continuity patch.~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~Continuous_End.TP2~ ~0~) ~All components are already installed~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~1~) ~Need to be installed before EET_End~
 
