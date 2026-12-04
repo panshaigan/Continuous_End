@@ -78,71 +78,29 @@ BUT_ONLY
 
 END
 
-// BG1 NPCs for SoA & ToB
-
+// BG1 NPCs for SoA & ToB, components 10 (SoA) and 11 (optional ToB).
 ACTION_IF Continuous_Branwen = 3 BEGIN
-	PRINT ~Installing continuous Branwen for BG1 NPCs for SoA and ToB~
-
-	// BGDIALOG and BGBANTER keep their BG1 rows for EET_End.
-	COPY_EXISTING ~PDIALOG.2DA~ ~override~
-	              ~INTERDIA.2DA~ ~override~
-		PRETTY_PRINT_2DA
-		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^Branwen[ %TAB%]+[^%WNL%]*[%WNL%]+~ ~~
-		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^7XBRAN\([ %TAB%]+\)~ ~Branwen\1~
-		PRETTY_PRINT_2DA
-	BUT_ONLY
-
-	COPY_EXISTING ~7XCRE5.CRE~ ~override~
-		WRITE_ASCII DEATHVAR ~Branwen~ (32)
-	BUT_ONLY
-
-	COPY_EXISTING ~AR0900.BCS~ ~override~
-		REPLACE_BCS_BLOCK ~Continuous_End/Continuous_Baf/Continuous_Branwen_7X_Original.BAF~
-		                  ~Continuous_End/Continuous_Baf/Continuous_Branwen_7X.BAF~
-			ON_MISMATCH
-				PATCH_FAIL ~Could not find the BG1 NPCs Branwen encounter in AR0900.BCS.~
-			END
-	BUT_ONLY
-
-	ACTION_IF MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~11~ BEGIN
-		// Restore the native EET replies and give them the mod's existing AR4500 handlers.
-		COPY_EXISTING ~AR4000.BCS~ ~override~
-			REPLACE_BCS_BLOCK ~Continuous_End/Continuous_Baf/Continuous_Branwen_7X_Fate_Spirit_Original.BAF~
-			                  ~Continuous_End/Continuous_Baf/Empty.BAF~
-				ON_MISMATCH
-					PATCH_FAIL ~Could not find the BG1 NPCs Branwen Fate Spirit suppression block.~
-				END
-		BUT_ONLY
-
-		COPY_EXISTING ~FATESP.DLG~ ~override~
-			DECOMPILE_AND_PATCH BEGIN
-				// Disable the provider's direct spawn reply without shifting other replies.
-				SPRINT direct_spawn ~\(IF[ %TAB%]+.[ %TAB%]*\)\(!Dead("7XBRAN")[ %TAB%%WNL%]+!InMyArea("7XBRAN")[ %TAB%%WNL%]+Global("BranwenTOBSummon","GLOBAL",0)\)~
-				COUNT_REGEXP_INSTANCES ~%direct_spawn%~ direct_spawn_count
-				PATCH_IF direct_spawn_count != 1 BEGIN
-					PATCH_FAIL ~Could not uniquely identify the BG1 NPCs Branwen Fate Spirit reply.~
-				END
-				REPLACE_TEXTUALLY CASE_INSENSITIVE ~%direct_spawn%~ ~\1False()%WNL%\2~
-			END
-		BUT_ONLY
-
-		COPY_EXISTING ~AR4500.BCS~ ~override~
-			DECOMPILE_AND_PATCH BEGIN
-				// The fresh-ToB CRE starts with the SoA override in its template.
-				REPLACE_TEXTUALLY CASE_INSENSITIVE ~CreateCreature("7XCRE5",[^)]*)~ ~\0%WNL%    ActionOverride("7XBRAN",ChangeAIScript("7XBRA25",OVERRIDE))~
-			END
-		BUT_ONLY
+	OUTER_SET branwen_has_tob = (MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~11~)
+	LAF CE_BG1NPCSOA_REUNION
+		INT_VAR
+			has_tob = branwen_has_tob
+		STR_VAR
+			actor = ~Branwen~
+			provider_actor = ~7XBRAN~
+			creature = ~7XCRE5~
+			soa_script = ~7XBRAN~
+			soa_default_script = ~SHOUTDLG~
+			soa_setup = ~ActionOverride("Branwen",SetGlobal("BranInParty","LOCALS",0))~
+			tob_script = ~7XBRA25~
+			tob_summon_flag = ~BranwenTOBSummon~
+			area = ~AR0900~
+			original_encounter = ~Continuous_End/Continuous_Baf/Continuous_Branwen_7X_Original.BAF~
+			spawn_flag = ~BRANWExists~
+			spawn_scope = ~AR0900~
+			spawn_value = ~1~
+			location = ~[2435.1264]~
+			facing = ~3~
+			signature_item = ~BGSX80~
+			armor = ~CHAN08~
 	END
-
-	// The old actor name is also the real SoA script and dialogue filename.
-	COPY_EXISTING_REGEXP GLOB ~^.+\.\(bcs\|dlg\)$~ ~override~
-		PATCH_IF INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~7XBRAN~) >= 0 BEGIN
-			DECOMPILE_AND_PATCH BEGIN
-				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\(ChangeAIScript\|SetDialogu?e?\|StartDialogu?e?\|PlaySound\|CreateCreature[A-Za-z]*\)(\)"7XBRAN"~ ~\1"CE_7XBRAN"~
-				REPLACE_TEXTUALLY CASE_INSENSITIVE EXACT_MATCH ~"7XBRAN"~ ~"Branwen"~
-				REPLACE_TEXTUALLY EXACT_MATCH ~"CE_7XBRAN"~ ~"7XBRAN"~
-				REPLACE_TEXTUALLY CASE_INSENSITIVE ~"7XBRAN\(PartyBG2\|Summoned\|SpawnPlane\)"~ ~"Branwen\1"~
-			END
-		END
-	BUT_ONLY
 END

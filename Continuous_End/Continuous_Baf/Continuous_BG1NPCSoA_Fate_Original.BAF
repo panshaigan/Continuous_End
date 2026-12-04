@@ -1,0 +1,7 @@
+IF
+	!Global("%actor%Summoned","GLOBAL",2)
+THEN
+	RESPONSE #100
+		SetGlobal("%actor%Summoned","GLOBAL",2)
+		Continue()
+END

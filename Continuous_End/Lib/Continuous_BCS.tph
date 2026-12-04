@@ -159,12 +159,25 @@ END
 */
 
 	// Alora
-ACTION_IF Continuous_Alora = 1 AND (MOD_IS_INSTALLED ~ALORA.TP2~ ~0~ OR MOD_IS_INSTALLED ~Alora.TP2~ ~1~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~1~) BEGIN
-	OUTER_SET Continuous_Alora = 2
+ACTION_IF Continuous_Alora = 1 AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~1~) BEGIN
+	OUTER_SET standalone_alora = (MOD_IS_INSTALLED ~Alora.TP2~ ~0~ OR MOD_IS_INSTALLED ~Alora.TP2~ ~1~)
+	ACTION_IF standalone_alora AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~25~ BEGIN
+		WARN ~Both BG2 Alora mods are installed. Install only one Alora to enable her continuity patch.~
+	END ELSE ACTION_IF standalone_alora BEGIN
+		OUTER_SET Continuous_Alora = 2
+	END ELSE ACTION_IF MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~25~ BEGIN
+		OUTER_SET Continuous_Alora = 3
+	END
 END
-	// Ajantis 
-ACTION_IF Continuous_Ajantis = 1 AND (MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~2~) BEGIN
-	OUTER_SET Continuous_Ajantis = 2
+	// Ajantis
+ACTION_IF Continuous_Ajantis = 1 AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~2~) BEGIN
+	ACTION_IF MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~60~ BEGIN
+		WARN ~Both BG2 Ajantis mods are installed. Install only one Ajantis to enable his continuity patch.~
+	END ELSE ACTION_IF MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ BEGIN
+		OUTER_SET Continuous_Ajantis = 2
+	END ELSE ACTION_IF MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~60~ BEGIN
+		OUTER_SET Continuous_Ajantis = 3
+	END
 END
 	// Xan
 ACTION_IF Continuous_Xan = 1 AND (MOD_IS_INSTALLED ~Xan.TP2~ ~0~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~3~) BEGIN
@@ -183,6 +196,9 @@ ACTION_IF Continuous_Branwen = 1 AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 
 	END ELSE ACTION_IF MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~10~ BEGIN
 		OUTER_SET Continuous_Branwen = 3
 	END
+END
+ACTION_IF Continuous_Alora = 3 OR Continuous_Ajantis = 3 OR Continuous_Branwen = 3 BEGIN
+	INCLUDE ~Continuous_End/Lib/Continuous_BG1NPCSoA.tph~
 END
 	// Isra
 ACTION_IF Continuous_Isra = 1  AND (MOD_IS_INSTALLED ~ISRA.TP2~ ~0~ AND MOD_IS_INSTALLED ~ISRA_BG2.TP2~ ~0~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~7~) BEGIN

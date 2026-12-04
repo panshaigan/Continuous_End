@@ -2,7 +2,7 @@
 
 // Ajantis for BG2
 
-ACTION_IF (MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ AND NOT Continuous_Ajantis = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 2) BEGIN
+ACTION_IF Continuous_Ajantis = 2 BEGIN
 
 		PRINT ~Installation of Continuous_Ajantis...
 
@@ -123,5 +123,27 @@ END
 
 		COMPILE ~weidu_external/Continuous_End/Continuous_Ajantis/JO_CEaja.baf~ EVALUATE_BUFFER
 
+END
+
+// BG1 NPCs for SoA & ToB, component 60
+ACTION_IF Continuous_Ajantis = 3 BEGIN
+	// Continuous_BG1NPCSoA.tph retargets installed dialogue and script references
+	// from 7XAJAN to Ajantis and replaces the direct Fate Spirit spawn.
+	LAF CE_BG1NPCSOA_REUNION
+		STR_VAR
+			actor = ~Ajantis~
+			provider_actor = ~7XAJAN~
+			creature = ~7XCRE70~
+			soa_script = ~7XAJAN~
+			tob_script = ~7XAJAN25~
+			tob_summon_flag = ~AjantisSummonedToB~
+			area = ~AR1202~
+			spawn_flag = ~AjantisCreation~
+			spawn_scope = ~GLOBAL~
+			spawn_value = ~1~
+			location = ~[2466.624]~
+			facing = ~3~
+			signature_item = ~BG1AJA~
+	END
 END
 

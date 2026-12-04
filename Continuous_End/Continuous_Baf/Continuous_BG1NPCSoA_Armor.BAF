@@ -1,0 +1,13 @@
+IF
+	Global("CE%actor%ReunionGear","MYAREA",1)
+	InMyArea("%actor%")
+	!Dead("%actor%")
+	!HasItemSlot("%actor%",SLOT_ARMOR)
+	!HasItem("%armor%","%actor%")
+THEN
+	RESPONSE #100
+		GiveItemCreate("%armor%","%actor%",0,0,0)
+		ActionOverride("%actor%",SetItemFlags("%armor%",IDENTIFIED,TRUE))
+		XEquipItem("%armor%","%actor%",SLOT_ARMOR,EQUIP)
+		Continue()
+END

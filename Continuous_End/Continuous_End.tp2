@@ -104,11 +104,12 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 
 /////////////////////////////////////////////////////////////////////////////
 
-BEGIN ~Continuous Alora for EET (Install after Alora BG2 mod)~
+BEGIN ~Continuous Alora for EET (Install after either BG2 Alora mod)~
 DESIGNATED 1
 LABEL ~Continuous_Alora_for_EET~
 REQUIRE_PREDICATE GAME_IS ~eet~ ~EET need to be installed.~
-REQUIRE_PREDICATE (MOD_IS_INSTALLED ~Alora.TP2~ ~0~ OR MOD_IS_INSTALLED ~Alora.TP2~ ~1~) ~Alora BG2 need to be installed~
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~Alora.TP2~ ~0~ OR MOD_IS_INSTALLED ~Alora.TP2~ ~1~ OR MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~25~) ~Install Alora for BG2 or the Alora component of BG1 NPCs for SoA and ToB first.~
+REQUIRE_PREDICATE NOT ((MOD_IS_INSTALLED ~Alora.TP2~ ~0~ OR MOD_IS_INSTALLED ~Alora.TP2~ ~1~) AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~25~) ~Install only one BG2 Alora mod to enable her continuity patch.~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~Continuous_End.TP2~ ~0~) ~All components are already installed~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~1~) ~Need to be installed before EET_End~
 
@@ -122,11 +123,12 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 
 ///////////
 
-BEGIN ~Continuous Ajantis for EET (Install after Ajantis BG2 mod)~
+BEGIN ~Continuous Ajantis for EET (Install after either BG2 Ajantis mod)~
 DESIGNATED 2
 LABEL ~Continuous_Ajantis_for_EET~
 REQUIRE_PREDICATE GAME_IS ~eet~ ~EET need to be installed.~
-REQUIRE_PREDICATE MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~  ~Ajantis BG2 need to be installed~
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ OR MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~60~) ~Install Ajantis for BG2 or the Ajantis component of BG1 NPCs for SoA and ToB first.~
+REQUIRE_PREDICATE NOT (MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ AND MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~60~) ~Install only one BG2 Ajantis mod to enable his continuity patch.~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~Continuous_End.TP2~ ~0~) ~All components are already installed~
 REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~1~) ~Need to be installed before EET_End~
 
