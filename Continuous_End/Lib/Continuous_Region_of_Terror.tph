@@ -2,7 +2,7 @@
 
 // Region of Terror
 
-ACTION_IF (MOD_IS_INSTALLED ~SETUP-ROT.TP2~ ~0~  AND FILE_EXISTS_IN_GAME ~F_JARLAX.cre~ AND NOT Continuous_Isra = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 11) BEGIN
+ACTION_IF (MOD_IS_INSTALLED ~SETUP-ROT.TP2~ ~0~  AND FILE_EXISTS_IN_GAME ~F_JARLAX.cre~ AND NOT Continuous_Region_of_Terror = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 11) BEGIN
 
 PRINT ~Installation of Continuous_Region of Terror...
 
