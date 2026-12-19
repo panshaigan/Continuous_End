@@ -25,6 +25,8 @@ This mod will apply changes in game, in order to make several NPCs continuous wi
 
 Mod included : Alora bg2, Ajantis bg2, Branwen bg2, Coran bg2, Isra bg2, Kivan bg2, Region of Terror NPCs, Tiax bg2, Xan bg2, Yeslick bg2.
 
+The first time a supported companion is in the party in each BG2 campaign, they catch up to 90% of the protagonist's XP, rounded down. The minimum is 161,000 XP in Shadows of Amn and 2,500,000 XP in Throne of Bhaal. This also covers companions who stay in the party when ToB starts. Existing XP is never reduced. Allow a few seconds for the awards to finish, then level up manually. Dismissing and recruiting the companion again in the same campaign gives no further bonus.
+
 [Potential Mod list](https://github.com/11jo/Continuous_End/blob/main/Continuous_End/NPC_BG1_BG2.txt)
 
 ## Instruction :

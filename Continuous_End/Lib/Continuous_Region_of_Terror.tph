@@ -2,7 +2,7 @@
 
 // Region of Terror
 
-ACTION_IF (MOD_IS_INSTALLED ~SETUP-ROT.TP2~ ~0~  AND FILE_EXISTS_IN_GAME ~F_JARLAX.cre~ AND NOT Continuous_Isra = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 11) BEGIN
+ACTION_IF (MOD_IS_INSTALLED ~SETUP-ROT.TP2~ ~0~  AND FILE_EXISTS_IN_GAME ~F_JARLAX.cre~ AND NOT Continuous_Region_of_Terror = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 11) BEGIN
 
 PRINT ~Installation of Continuous_Region of Terror...
 
@@ -160,7 +160,7 @@ PRINT ~Installation of Continuous_Region of Terror...
 			WRITE_ASCIIE DEATHVAR ~F_REGIS2~ (32)
 
 		COPY_EXISTING ~Driz21.cre~ ~override~ // AR0603.BCS // No Kit
-			WRITE_ASCIIE DEATHVAR ~F_CATTIBR~ (32)
+			WRITE_ASCIIE DEATHVAR ~F_DRIZZT~ (32)
 
 		COPY_EXISTING ~Wulfg2.cre~ ~override~ // AR0602.BCS // Kit Barbarian ALREADY
 			WRITE_ASCIIE DEATHVAR ~F_WULFGAR~ (32)

@@ -1,0 +1,174 @@
+// EE script actions take constant XP amounts. Snapshot stat 44 bit by bit
+// into a local, without ever changing the actor's XP during the calculation.
+ACTION_IF NOT FILE_EXISTS_IN_GAME ~JOXPSCAN.spl~ BEGIN
+    COPY_EXISTING ~splprot.2da~ ~override~
+        COUNT_2DA_ROWS 4 xp_row
+        INSERT_2DA_ROW xp_row 4 ~%xp_row%_JOXP 44 -1 8~
+
+    CREATE SPL ~JOXPSCAN~
+        // One invisible, instant, creature-targeted ability.
+        INSERT_BYTES 0x72 0x28
+        WRITE_LONG 0x64 0x72
+        WRITE_SHORT 0x68 1
+        WRITE_LONG 0x6a 0x9a
+        WRITE_BYTE 0x72 1
+        WRITE_BYTE 0x7e 1
+        WRITE_BYTE 0x7f 1
+        WRITE_SHORT 0x98 1
+        LPF ADD_SPELL_EFFECT INT_VAR opcode = 309 target = 2 timing = 1 STR_VAR resource = ~JOXPRAW~ END
+    // 27 bits cover up to 134,217,727 XP while keeping 10 * XP signed.
+    OUTER_FOR (idx = 0; idx < 27; ++idx) BEGIN
+        OUTER_SET bit = (1 BLSL idx)
+        COPY_EXISTING ~JOXPSCAN.spl~ ~override/JOXPB%idx%.spl~
+            WRITE_LONG 0x9e bit
+            WRITE_LONG 0xa2 1
+    END
+    COPY_EXISTING ~JOXPSCAN.spl~ ~override~
+        FOR (idx = 0; idx < 27; ++idx) BEGIN
+            SET bit = (1 BLSL idx)
+            LPF ADD_SPELL_EFFECT INT_VAR opcode = 326 target = 2 timing = 1
+                parameter1 = bit parameter2 = xp_row insert_point = 999
+                STR_VAR resource = EVAL ~JOXPB%idx%~ END
+        END
+END
+
+// Store the gap in tenths of XP to round down only once. Continue() queues
+// independent contributions, then the next script pass starts the payout.
+OUTER_SPRINT xp_code ~
+IF
+    GlobalGT("JOXPStage","LOCALS",0)
+    GlobalLT("JOXPStage","LOCALS",3)
+    Global("JOXPRAW","LOCALS",0)
+    XPGT(Myself,0)
+THEN
+    RESPONSE #100
+        // A failed scan must not give an experienced NPC the full target.
+        SetGlobal("JOXPStage","LOCALS",0)
+END
+~
+ACTION_FOR_EACH campaign IN 1 2 BEGIN
+    ACTION_IF campaign = 1 BEGIN
+        OUTER_SPRINT chapters ~GlobalGT("Chapter","GLOBAL",12) GlobalLT("Chapter","GLOBAL",20)~
+        OUTER_SET minimum = 161000
+    END ELSE BEGIN
+        OUTER_SPRINT chapters ~GlobalGT("Chapter","GLOBAL",19)~
+        OUTER_SET minimum = 2500000
+    END
+    OUTER_SET threshold = (minimum * 10 + 8) / 9
+    OUTER_SET floor10 = minimum * 10
+    OUTER_SPRINT xp_code ~%xp_code%
+IF
+    GlobalLT("JOXPCampaign","LOCALS",%campaign%)
+    XPLT(Myself,134217728)
+    %chapters%
+    InParty(Myself)
+    Global("JOXPStage","LOCALS",0)
+    XPLT(Player1,%threshold%)
+THEN
+    RESPONSE #100
+        SetGlobal("JOXPCampaign","LOCALS",%campaign%)
+        SetGlobal("JOXPGap","LOCALS",%floor10%)
+        ApplySpellRES("JOXPSCAN",Myself)
+        SetGlobal("JOXPStage","LOCALS",1)
+END
+IF
+    GlobalLT("JOXPCampaign","LOCALS",%campaign%)
+    XPLT(Myself,134217728)
+    XPLT(Player1,134217728)
+    %chapters%
+    InParty(Myself)
+    Global("JOXPStage","LOCALS",0)
+    !XPLT(Player1,%threshold%)
+THEN
+    RESPONSE #100
+        SetGlobal("JOXPCampaign","LOCALS",%campaign%)
+        SetGlobal("JOXPGap","LOCALS",0)
+        ApplySpellRES("JOXPSCAN",Player1)
+        ApplySpellRES("JOXPSCAN",Myself)
+        SetGlobal("JOXPStage","LOCALS",2)
+END
+~
+END
+OUTER_FOR (bit = 1; bit < 0x8000000; bit *= 2) BEGIN
+    OUTER_SET credit = 9 * bit
+    OUTER_SET debit = 0 - 10 * bit
+    OUTER_SPRINT xp_code ~%xp_code%
+IF
+    Global("JOXPStage","LOCALS",2)
+    TriggerOverride(Player1,BitCheck("JOXPRAW","LOCALS",%bit%))
+THEN
+    RESPONSE #100
+        IncrementGlobal("JOXPGap","LOCALS",%credit%)
+        Continue()
+END
+IF
+    GlobalGT("JOXPStage","LOCALS",0)
+    GlobalLT("JOXPStage","LOCALS",3)
+    BitCheck("JOXPRAW","LOCALS",%bit%)
+THEN
+    RESPONSE #100
+        IncrementGlobal("JOXPGap","LOCALS",%debit%)
+        Continue()
+END
+~
+END
+OUTER_SPRINT xp_code ~%xp_code%
+IF
+    GlobalGT("JOXPStage","LOCALS",0)
+    GlobalLT("JOXPStage","LOCALS",3)
+THEN
+    RESPONSE #100
+        SetGlobal("JOXPStage","LOCALS",3)
+END
+~
+// AddXPObject only accepts constants. Pay the largest fitting chunk per pass.
+OUTER_FOR (unit = 10000000; unit > 0; unit /= 10) BEGIN
+    OUTER_FOR (digit = 9; digit > 0; --digit) BEGIN
+        OUTER_SET amount = unit * digit
+        OUTER_SET limit = amount * 10 - 1
+        OUTER_SET cost = 0 - amount * 10
+        OUTER_SPRINT xp_code ~%xp_code%
+IF
+    Global("JOXPStage","LOCALS",3)
+    GlobalGT("JOXPGap","LOCALS",%limit%)
+    InParty(Myself)
+THEN
+    RESPONSE #100
+        AddXPObject(Myself,%amount%)
+        IncrementGlobal("JOXPGap","LOCALS",%cost%)
+END
+~
+    END
+END
+<<<<<<<< .../jo_xp.baf
+%xp_code%
+IF
+    Global("JOXPStage","LOCALS",3)
+    GlobalLT("JOXPGap","LOCALS",10)
+THEN
+    RESPONSE #100
+        SetGlobal("JOXPStage","LOCALS",0)
+        Continue()
+END
+>>>>>>>>
+
+// The continuity cutscenes select the SoA override. The engine can replace it
+// with the ToB script in PDIALOG, whose rows still use the original BG2 names.
+ACTION_PHP_EACH jo_recruits AS bg2_dv => soa_script BEGIN
+    OUTER_SPRINT tob_script ~~
+    COPY_EXISTING - ~pdialog.2da~ ~override~
+        COUNT_2DA_ROWS 8 row_count
+        FOR (row = 0; row < row_count; ++row) BEGIN
+            READ_2DA_ENTRY row 0 8 dv
+            PATCH_IF (~%dv%~ STRING_EQUAL_CASE ~%bg2_dv%~) BEGIN
+                READ_2DA_ENTRY row 7 8 tob_script
+            END
+        END
+    ACTION_FOR_EACH script IN ~%soa_script%~ ~%tob_script%~ BEGIN
+        ACTION_IF (~%script%~ STRING_COMPARE ~~) AND (~%script%~ STRING_COMPARE ~*~) AND FILE_EXISTS_IN_GAME ~%script%.bcs~ BEGIN
+            ACTION_IF NOT FILE_CONTAINS_EVALUATED (~override/%script%.bcs~ ~JOXPCampaign~) BEGIN
+                EXTEND_TOP ~%script%.bcs~ ~.../jo_xp.baf~ EVALUATE_BUFFER
+            END
+        END
+    END
+END

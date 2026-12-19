@@ -66,7 +66,6 @@ BUT_ONLY
 
 	EXTEND_BOTTOM ~AR1000.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Xan.baf~ EVALUATE_BUFFER
 
-	EXTEND_TOP ~O#XAN25S.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Xan_XP.baf~ EVALUATE_BUFFER
 /*
 		COPY_EXISTING ~O#Drm1a.bcs~ ~override~
 			DECOMPILE_AND_PATCH BEGIN

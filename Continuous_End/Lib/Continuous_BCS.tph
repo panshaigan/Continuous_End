@@ -1185,3 +1185,26 @@ END
 		END
 BUT_ONLY
 
+
+// Only patch the companions enabled by this component.
+ACTION_CLEAR_ARRAY jo_recruits
+ACTION_IF Continuous_Alora = 2 BEGIN OUTER_SPRINT $jo_recruits(CMALORA) ~CMALORA~ END
+ACTION_IF Continuous_Ajantis = 2 BEGIN OUTER_SPRINT $jo_recruits(C#Ajantis) ~C#AJAN~ END
+ACTION_IF Continuous_Branwen = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Bran) ~O#BranS~ END
+ACTION_IF Continuous_Coran = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Coran) ~O#CoranS~ END
+ACTION_IF Continuous_Isra = 2 BEGIN OUTER_SPRINT $jo_recruits(rh#isra2) ~RH#ISR~ END
+ACTION_IF Continuous_Kivan = 2 BEGIN OUTER_SPRINT $jo_recruits(P#Kivan) ~P#KIV01~ END
+ACTION_IF Continuous_Tiax = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Tiax) ~O#TiaxS~ END
+ACTION_IF Continuous_Xan = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Xan) ~O#XanS~ END
+ACTION_IF Continuous_Yeslick = 2 BEGIN OUTER_SPRINT $jo_recruits(LK#YESLK) ~LK#YESL~ END
+ACTION_IF Continuous_Region_of_Terror = 2 BEGIN
+    ACTION_FOR_EACH name IN Catt2 Brue2 Reg2 Wulfg2 Enter2 Jarlax2 BEGIN
+        OUTER_SPRINT $jo_recruits("%name%") ~%name%~
+    END
+    OUTER_SPRINT $jo_recruits(Driz2) ~Driz21~
+END
+OUTER_SET jo_has_recruits = 0
+ACTION_PHP_EACH jo_recruits AS dv => script BEGIN OUTER_SET jo_has_recruits = 1 END
+ACTION_IF jo_has_recruits BEGIN
+    INCLUDE ~Continuous_End/Lib/Continuous_XP.tph~
+END
