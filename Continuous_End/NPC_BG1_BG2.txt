@@ -13,6 +13,7 @@
 - Branwen                      // Ok
 - Coran                        // Ok
 - Isra                         // Ok
+- Khalid                       // Ok
 - Kivan                        // Ok
 - Region of terror             // Ok
 - Tiax                         // Ok
@@ -21,7 +22,6 @@
 
 - Dynaheir                             // No
 - Faldorn                              // No
-- Khalid                               // No
 - Montaron                             // No
 - Quayle                               // No
 - Sharteel                             // No

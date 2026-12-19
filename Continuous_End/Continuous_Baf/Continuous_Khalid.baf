@@ -1,0 +1,30 @@
+IF
+	Global("L#SPAWNKHALID","GLOBAL",0)
+	BeenInParty("Khalid")
+	!Dead("Khalid")
+THEN
+	RESPONSE #100
+		SetInterrupt(FALSE)
+		SetGlobal("L#SPAWNKHALID","GLOBAL",1)
+		ActionOverride("Khalid",ChangeAIScript("L#KHA",OVERRIDE))
+		ActionOverride("Khalid",ChangeAIScript("NONE",CLASS))
+		ActionOverride("Khalid",ChangeAIScript("NONE",RACE))
+		ActionOverride("Khalid",ChangeAIScript("NONE",GENERAL))
+		ActionOverride("Khalid",ChangeAIScript("",DEFAULT))
+		ActionOverride("Khalid",SetDialog("L#KHA"))
+		MoveGlobal("AR0602","Khalid",[3666.2628])
+		ApplySpellRES("bdresurr","Khalid")
+		SmallWait(1)
+		ReallyForceSpellDeadRES("bdrejuve","Khalid")
+		ChangeEnemyAlly("Khalid",NEUTRAL)
+		ChangeSpecifics("Khalid",ALLIES)
+		ActionOverride("Khalid",SetNumTimesTalkedTo(0))
+		ActionOverride("Khalid",SetGlobal("KickedOut","LOCALS",0))
+		// L#KHACSB wakes him and installs his BG2 sound set.
+		ActionOverride("Khalid",Polymorph(SLEEPING_MAN_ELF))
+		ActionOverride("Khalid",Face(SWW))
+		ActionOverride("JailkeepTable",CreateItem("L#khapot",1,0,0))
+		SetGlobal("JaheiraReleased","GLOBAL",-1)
+		SetInterrupt(TRUE)
+		Continue()
+END

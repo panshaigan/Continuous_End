@@ -442,6 +442,16 @@ Same as Continuous_BCS.tph
 			END
 		END
 	// Yeslick BG2 END
+	// Khalid BG2 START
+		PATCH_IF Continuous_Khalid = 2 BEGIN
+			// Match only actor arguments. Keep resource names and quest globals intact.
+			COUNT_REGEXP_INSTANCES ~"L#KHALID"~ jo_khalid_matches
+			PATCH_IF jo_khalid_matches > 0 BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ActionOverride\|AddXPObject\|BeenInParty\|ChangeGeneral\|CheckSpellState\|CutSceneId\|Dead\|DisplayStringHead\|FaceObject\|InActiveArea\|InMyArea\|InParty\|InPartyAllowDead\|IsOverMe\|MoveGlobalObject\|Name\|ReallyForceSpellDead\|See\|SetPlayerSound\|StartDialogNoSet\|StartDialogueNoSet\|StateCheck\)([ ]*"\)L#KHALID"~ ~\1Khalid"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ApplySpellRES\|CreateCreatureObject\|CreateVisualEffectObject\|GiveItemCreate\|MoveGlobal\)("[^"]*",[ ]*\)"L#KHALID"~ ~\1"Khalid"~
+			END
+		END
+	// Khalid BG2 END
 	// Kivan BG2 START
 		PATCH_IF Continuous_Kivan = 2 BEGIN
 			SPRINT textToReplace ~CreateCreature("P#Kivan",\([^)]*\))~
