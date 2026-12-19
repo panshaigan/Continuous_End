@@ -16,19 +16,19 @@
 - Isra                         // Ok
 - Khalid                       // Ok
 - Kivan                        // Ok
+- Montaron                     // Ok
 - Region of terror             // Ok
 - Tiax                         // Ok
 - Xan                          // Ok
+- Xzar                         // Ok
 - Yeslick                      // Ok
 
 - Faldorn                              // No
-- Montaron                             // No
 - Quayle                               // No
 - Sharteel                             // No
 - Skie                                 // No
 - Verr'Sza                             // No
 - Walahnan                             // No
-- Xzar                                 // No
 
 - Alora                                        // Native
 - Aura                                         // Native

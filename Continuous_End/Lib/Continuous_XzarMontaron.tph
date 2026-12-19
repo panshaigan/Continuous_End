@@ -1,0 +1,144 @@
+// The Return of Xzar and Montaron
+ACTION_IF Continuous_XzarMontaron = 2 BEGIN
+	PRINT ~Installation of Continuous_XzarMontaron...~
+
+	OUTER_SPRINT jo_nl ~
+~
+	ACTION_PHP_EACH jo_xzm AS old_dv => actor BEGIN
+		ACTION_FOR_EACH table IN PDIALOG INTERDIA 25DIALOG 25BANTER BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~%table%.2da~ BEGIN
+				COPY_EXISTING ~%table%.2da~ ~override~
+					COUNT_REGEXP_INSTANCES ~^%old_dv%[ 	]~ matches
+					PATCH_IF matches > 0 BEGIN
+						PRETTY_PRINT_2DA
+						REPLACE_TEXTUALLY ~^%actor% .*[%jo_nl%]*~ ~~
+						REPLACE_TEXTUALLY ~^%old_dv% ~ ~%actor% ~
+						PRETTY_PRINT_2DA
+					END
+				BUT_ONLY
+			END
+		END
+
+		// XZAR.CRE is Lyros. Neither he nor the vampire double is a recruit.
+		COPY_EXISTING ~%old_dv%.cre~ ~override~
+		              ~%old_dv%25.cre~ ~override~
+			WRITE_ASCIIE DEATHVAR ~%actor%~ (32)
+		BUT_ONLY
+
+		COPY_EXISTING ~%old_dv%.bcs~ ~override~
+		              ~%old_dv%25.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~\bGlobal("BD_JOINXP","LOCALS",0)~ ~False()~
+			END
+		BUT_ONLY
+
+		// EET adds its own replies alongside the BG1 ones. Keep its separate
+		// PartyBG2 gate so a BG1-only recruit cannot bypass the ritual.
+		COPY_EXISTING ~FATESP.dlg~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				COUNT_REGEXP_INSTANCES ~\bGlobal("%old_dv%Summoned","GLOBAL",0)~ replies
+				PATCH_IF replies > 0 BEGIN
+					REPLACE_TEXTUALLY ~\bGlobal("%actor%Summoned","GLOBAL",0)~ ~False()~
+				END ELSE BEGIN
+					REPLACE_TEXTUALLY ~\b\(Global\|SetGlobal\)("%actor%Summoned","GLOBAL",~ ~\1("%old_dv%Summoned","GLOBAL",~
+					REPLACE_TEXTUALLY ~\bGlobal("%actor%PartyBG2","GLOBAL",~ ~Global("%old_dv%PartyBG2","GLOBAL",~
+				END
+				REPLACE_TEXTUALLY ~\bGlobal("%old_dv%Summoned","GLOBAL",0)~ ~\0
+!InMyArea("%actor%")
+Global("%old_dv%SpawnPlane","GLOBAL",0)~
+				REPLACE_TEXTUALLY ~\bSetGlobal("%old_dv%Summoned","GLOBAL",1)~ ~\0
+SetGlobal("%old_dv%SummonedTB","GLOBAL",1)~
+			END
+		BUT_ONLY
+
+		// The SoA CREs have empty inventories. Their PID sound-repair scripts
+		// would interrupt the ritual, so transfer the sound slots directly.
+		OUTER_SPRINT sounds ~~
+		COPY_EXISTING - ~%old_dv%.cre~ ~override~
+			FOR (slot = 0; slot < 100; ++slot) BEGIN
+				READ_LONG (0xa4 + 4 * slot) sound
+				PATCH_IF sound > 0 AND sound < 0x7fffffff BEGIN
+					SPRINT sounds ~%sounds%
+		SetPlayerSound("%actor%",%sound%,%slot%)~
+				END
+			END
+		ACTION_IF ~%actor%~ STRING_EQUAL_CASE ~Xzar~ BEGIN
+			OUTER_SPRINT point ~[1050.370]~
+		END ELSE BEGIN
+			OUTER_SPRINT point ~[1120.420]~
+		END
+		OUTER_SPRINT EVAL ~restore_%actor%~ ~MoveGlobal("L#XZM1","%actor%",%point%)
+		ActionOverride("%actor%",ChangeAIScript("%old_dv%",OVERRIDE))
+		ActionOverride("%actor%",ChangeAIScript("",CLASS))
+		ActionOverride("%actor%",ChangeAIScript("",RACE))
+		ActionOverride("%actor%",ChangeAIScript("",GENERAL))
+		ActionOverride("%actor%",ChangeAIScript("",DEFAULT))
+		ActionOverride("%actor%",SetDialog("%old_dv%"))
+		ApplySpellRES("bdresurr","%actor%")
+		SmallWait(1)
+		ReallyForceSpellDeadRES("bdrejuve","%actor%")
+		ChangeEnemyAlly("%actor%",NEUTRAL)
+		ChangeSpecifics("%actor%",ALLIES)
+		ActionOverride("%actor%",SetNumTimesTalkedTo(0))
+		ActionOverride("%actor%",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("%actor%",Face(W))%sounds%~
+	END
+
+	// Both speakers are required. Check before accepting the ritual, before
+	// companions can walk out and before the bodies are consumed.
+	OUTER_SPRINT available ~!Dead("Xzar")
+	!Dead("Montaron")
+	!InMyArea("Xzar")
+	!InMyArea("Montaron")~
+	COPY_EXISTING ~L#XZMSK.dlg~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			SPRINT offer ~\bPartyHasItem("L#XZABO")[ 	%jo_nl%]+PartyHasItem("L#MONBO")~
+			COUNT_REGEXP_INSTANCES ~%offer%~ matches
+			PATCH_IF matches != 1 BEGIN
+				PATCH_FAIL ~Unexpected ritual offer in L#XZMSK~
+			END
+			REPLACE_TEXTUALLY ~%offer%~ ~\0
+	%available%~
+		END
+	BUT_ONLY
+
+	// The area script cannot branch mid-cutscene. Generate the four party
+	// histories from the installed block, preserving its timing and effects.
+	COPY_EXISTING ~L#XZM1.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			SPRINT ritual ~IF[ 	%jo_nl%]+Global("L#XzarProvidedRiddle","GLOBAL",14)[ 	%jo_nl%]+THEN[%jo_nl%]+\([ 	]+.*[%jo_nl%]+\)+END~
+			COUNT_REGEXP_INSTANCES ~%ritual%~ matches
+			PATCH_IF matches != 1 BEGIN
+				PATCH_FAIL ~Unexpected Xzar and Montaron ritual in L#XZM1~
+			END
+			REPLACE_EVALUATE ~%ritual%~ BEGIN
+				SPRINT original ~%MATCH0%~
+				INNER_PATCH ~%original%~ BEGIN
+					COUNT_REGEXP_INSTANCES ~CreateCreature("L#XZA",\[1050\.370\],[^)]*)~ xzar_spawns
+					COUNT_REGEXP_INSTANCES ~CreateCreature("L#MON",\[1120\.420\],[^)]*)~ mont_spawns
+					PATCH_IF xzar_spawns != 1 OR mont_spawns != 1 BEGIN
+						PATCH_FAIL ~Unexpected companion spawns in L#XZM1~
+					END
+				END
+				SPRINT variants ~~
+				PATCH_FOR_EACH xzar IN ~!~ ~~ BEGIN
+					PATCH_FOR_EACH mont IN ~!~ ~~ BEGIN
+						INNER_PATCH_SAVE variant ~%original%~ BEGIN
+							REPLACE_TEXTUALLY ~^IF~ ~IF
+	%available%
+	%xzar%BeenInParty("Xzar")
+	%mont%BeenInParty("Montaron")~
+							PATCH_IF ~%xzar%~ STRING_EQUAL ~~ BEGIN
+								REPLACE_TEXTUALLY ~CreateCreature("L#XZA",\[1050\.370\],[^)]*)~ ~%restore_Xzar%~
+							END
+							PATCH_IF ~%mont%~ STRING_EQUAL ~~ BEGIN
+								REPLACE_TEXTUALLY ~CreateCreature("L#MON",\[1120\.420\],[^)]*)~ ~%restore_Montaron%~
+							END
+						END
+						SPRINT variants ~%variants%%variant%
+~
+					END
+				END
+			END ~%variants%~
+		END
+END

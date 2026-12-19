@@ -23,7 +23,7 @@
 This mod will apply changes in game, in order to make several NPCs continuous without having to make any modifications to the original mods.
 
 
-Mod included : Alora bg2, Ajantis bg2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, Region of Terror NPCs, Tiax bg2, Xan bg2, Yeslick bg2.
+Mod included : Alora bg2, Ajantis bg2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, Region of Terror NPCs, The Return of Xzar and Montaron, Tiax bg2, Xan bg2, Yeslick bg2.
 
 The first time a supported companion is in the party in each BG2 campaign, they catch up to 90% of the protagonist's XP, rounded down. The minimum is 161,000 XP in Shadows of Amn and 2,500,000 XP in Throne of Bhaal. This also covers companions who stay in the party when ToB starts. Existing XP is never reduced. Allow a few seconds for the awards to finish, then level up manually. Dismissing and recruiting the companion again in the same campaign gives no further bonus.
 
@@ -59,6 +59,8 @@ The best install order is right before EET_End.
 
 	- Khalid for BG2EE (component 12) reuses the living BG1 companion in Irenicus's dungeon. The choice between Khalid and Jaheira remains unchanged.
 	- Dynaheir for BG2EE (component 13) brings back the living BG1 companion if Minsc frees her in Irenicus's dungeon. Minsc and Dynaheir remain mutually exclusive in ToB.
+
+	- The Return of Xzar and Montaron (component 14) reuses each living former companion independently during the resurrection ritual. Both must be alive in the BG1 save. Never-recruited companions use Lava's original creatures.
 
 	- Kivan bg2 Component : Install only Continuous Kivan.
 
