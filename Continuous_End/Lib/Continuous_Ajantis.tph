@@ -46,6 +46,10 @@ ACTION_IF (MOD_IS_INSTALLED ~AJANTISBG2.TP2~ ~0~ AND NOT Continuous_Ajantis = 0)
 			COPY_EXISTING ~c#ajatob.cre~ ~override~
 				WRITE_ASCIIE DEATHVAR ~Ajantis~ (32) // Script name / Death variable
 
+	// Both the returning BG1 actor and fresh BG2 recruits run these scripts.
+	EXTEND_TOP ~C#AJAN.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Ajantis_Kit.baf~
+	EXTEND_TOP ~C#AJAN25.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Ajantis_Kit.baf~
+
 // Get string
 
 // Game language
@@ -88,7 +92,7 @@ END
 		OUTER_SET language_number = "-1"
 		COPY "WeiDU.log" "WeiDU.log"
 		REPLACE_EVALUATE CASE_INSENSITIVE
-			"^~.*AJANTISBG2\.tp2~ #\([0-9]+\) #5\b"
+			"^~.*AJANTISBG2\.tp2~ #\([0-9]+\) #0\b"
 			BEGIN
 			PATCH_IF (IS_AN_INT "MATCH1") BEGIN
 				SET language_number = MATCH1
@@ -98,7 +102,7 @@ END
 		BUT_ONLY IF_EXISTS
 		
 		ACTION_IF (language_number >= 0) BEGIN
-		OUTER_SPRINT mod_language $languages("%ajantisbg2_language_Continuous_End%")
+		OUTER_SPRINT ajantisbg2_language_Continuous_End $languages("%language_number%")
 	END
 
 		WITH_TRA  "ajantisbg2/tra/english/GAME-AJANTISBG2.TRA" // fallback

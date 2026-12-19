@@ -1,0 +1,9 @@
+IF
+	Global("JO_CE_AjantisKit","LOCALS",0)
+	InParty(Myself)
+	!Kit(Myself,CAVALIER)
+THEN
+	RESPONSE #100
+		AddKit(CAVALIER)
+		SetGlobal("JO_CE_AjantisKit","LOCALS",1)
+END

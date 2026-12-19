@@ -47,7 +47,7 @@ The best install order is right before EET_End.
 
 	- Alora bg2 Component : Install only Continuous Alora.
 
-	- Ajantis bg2 Component : Install only Continuous Ajantis.
+	- Ajantis bg2 Component : Install only Continuous Ajantis. Becomes a Cavalier in BG2
 
 	- Branwen bg2 Component : Install only Continuous Branwen.
 
