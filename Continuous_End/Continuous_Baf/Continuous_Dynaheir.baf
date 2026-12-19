@@ -1,0 +1,9 @@
+IF
+	Global("L#DynaheirAndMinsc","GLOBAL",2)
+	BeenInParty("Dynaheir")
+	!Dead("Dynaheir")
+	!InMyArea("Dynaheir")
+THEN
+	RESPONSE #100
+		StartCutScene("JODYNCS2")
+END

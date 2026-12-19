@@ -194,6 +194,10 @@ END
 ACTION_IF Continuous_Khalid = 1 AND MOD_IS_INSTALLED ~KhalidBG2.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~12~ BEGIN
 	OUTER_SET Continuous_Khalid = 2
 END
+	// Dynaheir
+ACTION_IF Continuous_Dynaheir = 1 AND MOD_IS_INSTALLED ~DynaheirBG2EE.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~13~ BEGIN
+	OUTER_SET Continuous_Dynaheir = 2
+END
 	// Kivan
 ACTION_IF Continuous_Kivan = 1 AND (MOD_IS_INSTALLED ~SETUP-KIVAN.TP2~ ~100~) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~10~) BEGIN
 	OUTER_SET Continuous_Kivan = 2
@@ -648,6 +652,12 @@ END
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#KHALID"~ ~\1Khalid"~
 		END
 	// Khalid BG2 END
+	// Dynaheir BG2 START
+		PATCH_IF Continuous_Dynaheir = 2 BEGIN
+			// These triggers take the death variable as a string.
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#DYN"~ ~\1Dynaheir"~
+		END
+	// Dynaheir BG2 END
 	// Kivan BG2 START
 		PATCH_IF Continuous_Kivan = 2 BEGIN
 			SPRINT textToReplace ~CreateCreature("P#Kivan",\([^)]*\))~
@@ -1198,6 +1208,9 @@ END
 		PATCH_IF Continuous_Khalid = 2 BEGIN
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#KHALID"OB~ ~"Khalid"OB~
 		END
+		PATCH_IF Continuous_Dynaheir = 2 BEGIN
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#DYN"OB~ ~"Dynaheir"OB~
+		END
 BUT_ONLY
 
 
@@ -1209,6 +1222,7 @@ ACTION_IF Continuous_Branwen = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Bran) ~O#Bran
 ACTION_IF Continuous_Coran = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Coran) ~O#CoranS~ END
 ACTION_IF Continuous_Isra = 2 BEGIN OUTER_SPRINT $jo_recruits(rh#isra2) ~RH#ISR~ END
 ACTION_IF Continuous_Khalid = 2 BEGIN OUTER_SPRINT $jo_recruits(L#KHALID) ~L#KHA~ END
+ACTION_IF Continuous_Dynaheir = 2 BEGIN OUTER_SPRINT $jo_recruits(L#DYN) ~L#DYN~ END
 ACTION_IF Continuous_Kivan = 2 BEGIN OUTER_SPRINT $jo_recruits(P#Kivan) ~P#KIV01~ END
 ACTION_IF Continuous_Tiax = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Tiax) ~O#TiaxS~ END
 ACTION_IF Continuous_Xan = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Xan) ~O#XanS~ END

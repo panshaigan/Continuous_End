@@ -12,6 +12,7 @@
 - Alora                        // Ok
 - Branwen                      // Ok
 - Coran                        // Ok
+- Dynaheir                     // Ok
 - Isra                         // Ok
 - Khalid                       // Ok
 - Kivan                        // Ok
@@ -20,7 +21,6 @@
 - Xan                          // Ok
 - Yeslick                      // Ok
 
-- Dynaheir                             // No
 - Faldorn                              // No
 - Montaron                             // No
 - Quayle                               // No

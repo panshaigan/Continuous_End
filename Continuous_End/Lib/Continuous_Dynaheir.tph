@@ -1,0 +1,111 @@
+// Dynaheir for BG2EE
+ACTION_IF Continuous_Dynaheir = 2 BEGIN
+	PRINT ~Installation of Continuous_Dynaheir...~
+
+	// Keep BG1 and SoD rows intact. EET_End derives the 25 rows from PDIALOG
+	// and INTERDIA when they have not yet been split out.
+	ACTION_FOR_EACH table IN PDIALOG INTERDIA 25DIALOG 25BANTER BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%table%.2da~ BEGIN
+			COPY_EXISTING ~%table%.2da~ ~override~
+				COUNT_REGEXP_INSTANCES ~^L#DYN[ 	]~ jo_dynaheir_matches
+				PATCH_IF jo_dynaheir_matches > 0 BEGIN
+					PRETTY_PRINT_2DA
+					REPLACE_TEXTUALLY ~^Dynaheir .*[%newline%]*~ ~~
+					REPLACE_TEXTUALLY ~^L#DYN ~ ~Dynaheir ~
+					PRETTY_PRINT_2DA
+				END
+			BUT_ONLY
+		END
+	END
+
+	COPY_EXISTING ~L#DYN.cre~ ~override~
+	              ~L#DYN25.cre~ ~override~
+		WRITE_ASCIIE DEATHVAR ~Dynaheir~ (32)
+	BUT_ONLY
+
+	// Both the mod and EET can supply fixed XP tiers. Only the shared
+	// Continuous_XP award should run, including for a fresh ToB summon.
+	COPY_EXISTING ~L#DYN.bcs~ ~override~
+	              ~L#DYN25.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~\bGlobal("BD_JOINXP","LOCALS",0)~ ~False()~
+		END
+	BUT_ONLY
+
+	// The machine fires CS1 before Minsc's choice. Only CS2 frees Dynaheir.
+	// Keep the original creation for a new recruit and clone the installed
+	// cutscene for a returning one, including Minsc's departure and all VFX.
+	COPY_EXISTING ~L#DYN_MC.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~\bGlobal("L#DynaheirAndMinsc","GLOBAL",0)~ ~\0
+	!Dead("Dynaheir")
+	!InMyArea("Dynaheir")~
+			REPLACE_TEXTUALLY ~\bGlobal("L#DynaheirAndMinsc","GLOBAL",2)~ ~\0
+	!BeenInParty("Dynaheir")
+	!Dead("Dynaheir")
+	!InMyArea("Dynaheir")~
+		END
+	BUT_ONLY
+
+	// Read Lava's sound set and biography from the installed CRE. The optional
+	// PID repair cutscene also starts dialogue, so don't run it during CS2.
+	OUTER_SPRINT jo_dyn_sounds ~~
+	COPY_EXISTING - ~L#DYN.cre~ ~override~
+		FOR (slot = 0; slot < 100; ++slot) BEGIN
+			READ_LONG (0xa4 + 4 * slot) sound
+			PATCH_IF sound > 0 AND sound < 0x7fffffff BEGIN
+				SPRINT jo_dyn_sounds ~%jo_dyn_sounds%
+		SetPlayerSound("Dynaheir",%sound%,%slot%)~
+			END
+		END
+
+	COPY_EXISTING ~L#DYNCS2.bcs~ ~override/JODYNCS2.bcs~
+		DECOMPILE_AND_PATCH BEGIN
+			SPRINT spawn ~CreateCreature("L#DYN",\[950\.325\],[^)]*)~
+			COUNT_REGEXP_INSTANCES ~%spawn%~ matches
+			PATCH_IF matches != 1 BEGIN
+				PATCH_FAIL ~Unexpected Dynaheir spawn in L#DYNCS2~
+			END
+			REPLACE_TEXTUALLY ~%spawn%~ ~MoveGlobal("L#DN01","Dynaheir",[950.325])
+		ActionOverride("Dynaheir",ChangeAIScript("L#DYN",OVERRIDE))
+		ActionOverride("Dynaheir",ChangeAIScript("",CLASS))
+		ActionOverride("Dynaheir",ChangeAIScript("",RACE))
+		ActionOverride("Dynaheir",ChangeAIScript("",GENERAL))
+		ActionOverride("Dynaheir",ChangeAIScript("",DEFAULT))
+		ActionOverride("Dynaheir",SetDialog("L#DYN"))
+		ApplySpellRES("bdresurr","Dynaheir")
+		SmallWait(1)
+		ReallyForceSpellDeadRES("bdrejuve","Dynaheir")
+		ChangeEnemyAlly("Dynaheir",NEUTRAL)
+		ChangeSpecifics("Dynaheir",ALLIES)
+		ActionOverride("Dynaheir",SetNumTimesTalkedTo(0))
+		ActionOverride("Dynaheir",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("Dynaheir",CreateItem("L#DYNMC",1,0,0))
+		ActionOverride("Dynaheir",Face(SW))%jo_dyn_sounds%~
+		END
+
+	EXTEND_TOP ~L#DYN_MC.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Dynaheir.baf~
+
+	// EET can leave only its original Dynaheir replies, which Lava disables.
+	// Route those replies to the mod's AR4500 recall and fresh-start blocks.
+	COPY_EXISTING ~FATESP.dlg~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			COUNT_REGEXP_INSTANCES ~\bGlobal("L#dynSummoned","GLOBAL",0)~ jo_dyn_replies
+			PATCH_IF jo_dyn_replies = 0 BEGIN
+				REPLACE_TEXTUALLY ~\b\(Global\|SetGlobal\)("DynaheirSummoned","GLOBAL",~ ~\1("L#dynSummoned","GLOBAL",~
+				REPLACE_TEXTUALLY ~\bGlobal("DynaheirPartyBG2","GLOBAL",~ ~Global("L#dynPartyBG2","GLOBAL",~
+			END
+			// A dismissed Dynaheir still cost Minsc his life in CS2.
+			REPLACE_TEXTUALLY ~\bGlobal("MinscSummoned","GLOBAL",0)~ ~\0
+!GlobalGT("L#DynaheirAndMinsc","GLOBAL",2)~
+			REPLACE_TEXTUALLY ~\bGlobal("L#dynSummoned","GLOBAL",0)~ ~\0
+Global("L#DYNSummonedTB","GLOBAL",0)
+!InMyArea("Dynaheir")
+!InPartyAllowDead("Minsc")
+!InMyArea("Minsc")
+!Global("MinscSpawnPlane","GLOBAL",1)~
+			REPLACE_TEXTUALLY ~\bSetGlobal("L#dynSummoned","GLOBAL",1)~ ~\0
+SetGlobal("L#DYNSummonedTB","GLOBAL",1)~
+		END
+	BUT_ONLY
+END
