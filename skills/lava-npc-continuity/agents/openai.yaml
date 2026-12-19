@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lava NPC Continuity"
+  short_description: "Integrate Lava companions into Continuous_End for EET"
+  default_prompt: "Use $lava-npc-continuity to integrate this Lava companion into Continuous_End."
