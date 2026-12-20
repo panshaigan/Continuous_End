@@ -2,7 +2,7 @@
 
 // Alora for BG2
 
-ACTION_IF (MOD_IS_INSTALLED ~Alora.TP2~ ~0~ AND NOT Continuous_Alora = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ ~1~) BEGIN
+ACTION_IF Continuous_Alora = 2 AND MOD_IS_INSTALLED ~Alora.TP2~ ~0~ BEGIN
 
 PRINT ~Installation of Continuous_Alora...
 
@@ -64,4 +64,28 @@ BUT_ONLY
 
 	EXTEND_BOTTOM ~ar0702.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Alora.baf~ EVALUATE_BUFFER
 
+END
+
+// BG1 NPCs for SoA & ToB, component 25
+ACTION_IF Continuous_Alora = 3 BEGIN
+	// Continuous_BG1NPCSoA.tph retargets installed dialogue and script references
+	// from 7XALORA to Alora and replaces the direct Fate Spirit spawn.
+	LAF CE_BG1NPCSOA_REUNION
+		STR_VAR
+			actor = ~Alora~
+			provider_actor = ~7XALORA~
+			creature = ~7XCRE69~
+			soa_script = ~7XALOR~
+			tob_script = ~7XALOR25~
+			tob_summon_flag = ~AloraSummonedToB~
+			area = ~AR0706~
+			spawn_flag = ~AloraQuest~
+			spawn_scope = ~AR0706~
+			spawn_value = ~2~
+			location = ~[444.451]~
+			facing = ~9~
+			soa_setup = ~ActionOverride("Alora",ChangeAIScript("THIEF4",CLASS))~
+			signature_item = ~MISC88~
+			armor = ~LEAT05~
+	END
 END

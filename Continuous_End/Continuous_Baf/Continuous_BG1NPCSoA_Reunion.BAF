@@ -1,0 +1,63 @@
+// Finish the handoff on an area-script pass after MoveGlobal.
+IF
+	Global("CE%actor%ReunionGear","MYAREA",1)
+	InMyArea("%actor%")
+	!Dead("%actor%")
+	!HasItem("%signature_item%","%actor%")
+	!PartyHasItem("%signature_item%")
+THEN
+	RESPONSE #100
+		GiveItemCreate("%signature_item%","%actor%",0,0,0)
+		ActionOverride("%actor%",SetItemFlags("%signature_item%",IDENTIFIED,TRUE))
+		Continue()
+END
+
+IF
+	Global("CE%actor%ReunionGear","MYAREA",1)
+	InMyArea("%actor%")
+	!Dead("%actor%")
+THEN
+	RESPONSE #100
+		SetGlobal("CE%actor%ReunionGear","MYAREA",0)
+		ApplySpellRES("BDREJUVE","%actor%")
+		Continue()
+END
+
+IF
+	Global("%spawn_flag%","%spawn_scope%",0)
+	GlobalLT("Chapter","GLOBAL",20)
+	BeenInParty("%actor%")
+	!Dead("%actor%")
+	!StateCheck("%actor%",STATE_REALLY_DEAD)
+	!InPartyAllowDead("%actor%")
+THEN
+	RESPONSE #100
+		SetGlobal("%spawn_flag%","%spawn_scope%",%spawn_value%)
+		ActionOverride("%actor%",ChangeAIScript("%soa_script%",OVERRIDE))
+		ActionOverride("%actor%",ChangeAIScript("%soa_default_script%",DEFAULT))
+		%soa_setup%
+		ActionOverride("%actor%",SetDialog("%provider_actor%"))
+		MoveGlobal("%area%","%actor%",%location%)
+		ActionOverride("%actor%",Face(%facing%))
+		ChangeEnemyAlly("%actor%",NEUTRAL)
+		ChangeSpecifics("%actor%",0) // Matches the BG1NPCSoA creature templates.
+		ActionOverride("%actor%",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("%actor%",SetNumTimesTalkedTo(0))
+		SetGlobal("CE%actor%ReunionGear","MYAREA",1)
+		Continue()
+END
+
+IF
+	Global("%spawn_flag%","%spawn_scope%",0)
+	GlobalLT("Chapter","GLOBAL",20)
+	!BeenInParty("%actor%")
+	!Dead("%actor%")
+	!StateCheck("%actor%",STATE_REALLY_DEAD)
+	!InMyArea("%actor%")
+THEN
+	RESPONSE #100
+		CreateCreature("%creature%",%location%,%facing%)
+		SetGlobal("%spawn_flag%","%spawn_scope%",%spawn_value%)
+		ActionOverride("%actor%",MakeGlobalOverride())
+		Continue()
+END

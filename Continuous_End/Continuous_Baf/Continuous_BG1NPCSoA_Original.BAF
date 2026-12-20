@@ -1,0 +1,9 @@
+IF
+	Global("%spawn_flag%","%spawn_scope%",0)
+	!Exists("%provider_actor%")
+THEN
+	RESPONSE #100
+		CreateCreature("%creature%",%location%,%facing%)
+		SetGlobal("%spawn_flag%","%spawn_scope%",%spawn_value%)
+		Continue()
+END

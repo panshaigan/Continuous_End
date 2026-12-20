@@ -1,0 +1,118 @@
+// Shared hooks for companions from BG1 NPCs for SoA & ToB.
+DEFINE_ACTION_FUNCTION CE_BG1NPCSOA_REUNION
+	INT_VAR
+		has_tob = 1
+	STR_VAR
+		actor = ~~
+		provider_actor = ~~
+		creature = ~~
+		soa_script = ~~
+		soa_default_script = ~~
+		soa_setup = ~~
+		tob_script = ~~
+		tob_summon_flag = ~~
+		area = ~~
+		original_encounter = ~Continuous_End/Continuous_Baf/Continuous_BG1NPCSoA_Original.BAF~
+		spawn_flag = ~~
+		spawn_scope = ~~
+		spawn_value = ~~
+		location = ~~
+		facing = ~~
+		signature_item = ~~
+		armor = ~~
+BEGIN
+	PRINT ~Installing continuous %actor% for BG1 NPCs for SoA and ToB~
+
+	// EET_End still needs the BG1/SoD entries in BGDIALOG and BGBANTER.
+	COPY_EXISTING ~PDIALOG.2DA~ ~override~
+	              ~INTERDIA.2DA~ ~override~
+		PRETTY_PRINT_2DA
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^%actor%[ %TAB%]+[^%WNL%]*[%WNL%]+~ ~~
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^%provider_actor%\([ %TAB%]+\)~ ~%actor%\1~
+		PRETTY_PRINT_2DA
+	BUT_ONLY
+
+	COPY_EXISTING ~%creature%.CRE~ ~override~
+		WRITE_ASCIIE DEATHVAR ~%actor%~ (32)
+	BUT_ONLY
+
+	COPY - ~%original_encounter%~ ~.../CE_BG1NPCSoA_Original.baf~
+		EVALUATE_BUFFER
+	COPY - ~Continuous_End/Continuous_Baf/Continuous_BG1NPCSoA_Reunion.BAF~ ~.../CE_BG1NPCSoA_Reunion.baf~
+		EVALUATE_BUFFER
+	COPY_EXISTING ~%area%.BCS~ ~override~
+		REPLACE_BCS_BLOCK ~.../CE_BG1NPCSoA_Original.baf~ ~.../CE_BG1NPCSoA_Reunion.baf~
+			ON_MISMATCH
+				PATCH_FAIL ~Could not find the BG1 NPCs %actor% encounter in %area%.BCS.~
+			END
+	BUT_ONLY
+
+	ACTION_IF STRING_LENGTH ~%armor%~ > 0 BEGIN
+		EXTEND_TOP ~%area%.BCS~ ~Continuous_End/Continuous_Baf/Continuous_BG1NPCSoA_Armor.BAF~ EVALUATE_BUFFER
+	END
+
+	ACTION_IF has_tob BEGIN
+		// Keep native EET Fate Spirit replies and reuse the provider's Pocket Plane handlers.
+		COPY - ~Continuous_End/Continuous_Baf/Continuous_BG1NPCSoA_Fate_Original.BAF~ ~.../CE_BG1NPCSoA_Fate_Original.baf~
+			EVALUATE_BUFFER
+		COPY_EXISTING ~AR4000.BCS~ ~override~
+			REPLACE_BCS_BLOCK ~.../CE_BG1NPCSoA_Fate_Original.baf~ ~Continuous_End/Continuous_Baf/Empty.BAF~
+				ON_MISMATCH
+					PATCH_FAIL ~Could not find the BG1 NPCs %actor% Fate Spirit suppression block.~
+				END
+			DECOMPILE_AND_PATCH BEGIN
+				// Ajantis's own carryover blocks take the place of EET's AR4000 override switch.
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~SetGlobal("%tob_summon_flag%","GLOBAL",2)~
+					~\0%WNL%    SetGlobal("%actor%Summoned","GLOBAL",2)~
+				// Enable the provider's ToB rejoin dialogue when EET switches a party member.
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~ActionOverride("%provider_actor%",ChangeAIScript("%tob_script%",OVERRIDE))[ %TAB%%WNL%]+SetGlobal("%provider_actor%Summoned","GLOBAL",2)~
+					~\0%WNL%    SetGlobal("%tob_summon_flag%","GLOBAL",2)~
+			END
+		BUT_ONLY
+
+		COPY_EXISTING ~FATESP.DLG~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				SPRINT direct_spawn ~\(IF[ %TAB%]+.[ %TAB%%WNL%]*\)\(!Dead("%provider_actor%")[ %TAB%%WNL%]+!InMyArea("%provider_actor%")[ %TAB%%WNL%]+Global("%tob_summon_flag%","GLOBAL",0)\)~
+				COUNT_REGEXP_INSTANCES ~%direct_spawn%~ direct_spawn_count
+				PATCH_IF direct_spawn_count != 1 BEGIN
+					PATCH_FAIL ~Could not uniquely identify the BG1 NPCs %actor% direct-spawn reply.~
+				END
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~%direct_spawn%~ ~\1False()%WNL%\2~
+
+				// EET may have skipped these replies because the direct-spawn reply already named the actor.
+				SPRINT extra_replies ~\(IF[ %TAB%]+.[ %TAB%%WNL%]*\)\(Global("%provider_actor%Summoned","GLOBAL",0)\)~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~%extra_replies%~ ~\1False()%WNL%\2~
+			END
+		BUT_ONLY
+
+		COPY_EXISTING ~AR4500.BCS~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				// The fresh ToB template has the SoA override and needs the ToB one immediately.
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~CreateCreature("%creature%",[^)]*)~
+					~\0%WNL%    ActionOverride("%actor%",ChangeAIScript("%tob_script%",OVERRIDE))~
+				// Both the saved-actor and fresh-ToB branches must enable the provider's greeting.
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~SetGlobal("%provider_actor%SpawnPlane","GLOBAL",1)~
+					~\0%WNL%    SetGlobal("%tob_summon_flag%","GLOBAL",1)%WNL%    ActionOverride("%actor%",ChangeAIScript("SHOUTDLG",DEFAULT))~
+			END
+		BUT_ONLY
+	END
+
+	// Actor names can also be real script, dialogue and sound resrefs.
+	COPY_EXISTING_REGEXP GLOB ~^.+\.\(bcs\|dlg\)$~ ~override~
+		PATCH_IF INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~%provider_actor%~) >= 0 BEGIN
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\(ChangeAIScript\|SetDialogu?e?\|StartDialogu?e?\|PlaySound[A-Za-z]*\|CreateCreature[A-Za-z]*\|StartCutScene[A-Za-z]*\)("\)%provider_actor%"~ ~\1CE_%provider_actor%"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE EXACT_MATCH ~"%provider_actor%"~ ~"%actor%"~
+				REPLACE_TEXTUALLY EXACT_MATCH ~"CE_%provider_actor%"~ ~"%provider_actor%"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~"%provider_actor%\(PartyBG2\|Summoned\|SpawnPlane\)"~ ~"%actor%\1"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~"SPRITE_IS_DEAD%provider_actor%"~ ~"SPRITE_IS_DEAD%actor%"~
+			END
+		END
+	BUT_ONLY
+
+	ACTION_IF FILE_EXISTS_IN_GAME ~ITEM_USE.2DA~ BEGIN
+		COPY_EXISTING ~ITEM_USE.2DA~ ~override~
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\([ %TAB%]\)%provider_actor%\([ %TAB%]\)~ ~\1%actor%\2~
+		BUT_ONLY
+	END
+END

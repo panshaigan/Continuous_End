@@ -1,8 +1,8 @@
 
 
-// Branwen for BG2
+// Kulyok's Branwen for BGII
 
-ACTION_IF (MOD_IS_INSTALLED ~BRANWEN.TP2~ ~0~ AND NOT Continuous_Branwen = 0) AND NOT (MOD_IS_INSTALLED ~Continuous_End.tp2~ 5) BEGIN
+ACTION_IF Continuous_Branwen = 2 BEGIN
 
 PRINT ~Installation of Continuous_Branwen...
 
@@ -78,3 +78,29 @@ BUT_ONLY
 
 END
 
+// BG1 NPCs for SoA & ToB, components 10 (SoA) and 11 (optional ToB).
+ACTION_IF Continuous_Branwen = 3 BEGIN
+	OUTER_SET branwen_has_tob = (MOD_IS_INSTALLED ~BG1NPCSoA.TP2~ ~11~)
+	LAF CE_BG1NPCSOA_REUNION
+		INT_VAR
+			has_tob = branwen_has_tob
+		STR_VAR
+			actor = ~Branwen~
+			provider_actor = ~7XBRAN~
+			creature = ~7XCRE5~
+			soa_script = ~7XBRAN~
+			soa_default_script = ~SHOUTDLG~
+			soa_setup = ~ActionOverride("Branwen",SetGlobal("BranInParty","LOCALS",0))~
+			tob_script = ~7XBRA25~
+			tob_summon_flag = ~BranwenTOBSummon~
+			area = ~AR0900~
+			original_encounter = ~Continuous_End/Continuous_Baf/Continuous_Branwen_7X_Original.BAF~
+			spawn_flag = ~BRANWExists~
+			spawn_scope = ~AR0900~
+			spawn_value = ~1~
+			location = ~[2435.1264]~
+			facing = ~3~
+			signature_item = ~BGSX80~
+			armor = ~CHAN08~
+	END
+END
