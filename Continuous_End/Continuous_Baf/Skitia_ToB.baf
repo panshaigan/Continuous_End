@@ -1,0 +1,13 @@
+IF
+    Global("NEWGAME_TOB","GLOBAL",1)
+    Global("%bg2%Summoned","GLOBAL",1)
+    Global("%bg2%SpawnPlane","GLOBAL",0)
+    !InMyArea("%bg1%")
+    !Dead("%bg1%")
+THEN
+    RESPONSE #100
+        SetGlobal("%bg2%SpawnPlane","GLOBAL",1)
+        CreateVisualEffect("SPPORTAL",[1999.1218])
+        Wait(2)
+        CreateCreature("%bg2%25",[1999.1218],S)
+END

@@ -23,7 +23,7 @@
 This mod will apply changes in game, in order to make several NPCs continuous without having to make any modifications to the original mods.
 
 
-Mod included : Alora bg2, Ajantis bg2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Faldorn for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, Region of Terror NPCs, Shar-Teel for BG2EE, The Return of Xzar and Montaron, Tiax bg2, Xan bg2, Yeslick bg2.
+Mod included : Alora bg2, Ajantis bg2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Faldorn for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, Region of Terror NPCs, Shar-Teel for BG2EE, SkitiaNPCs, The Return of Xzar and Montaron, Tiax bg2, Xan bg2, Yeslick bg2.
 
 The first time a supported companion is in the party in each BG2 campaign, they catch up to 90% of the protagonist's XP, rounded down. The minimum is 161,000 XP in Shadows of Amn and 2,500,000 XP in Throne of Bhaal. This also covers companions who stay in the party when ToB starts. Existing XP is never reduced. Allow a few seconds for the awards to finish, then level up manually. Dismissing and recruiting the companion again in the same campaign gives no further bonus.
 
@@ -65,6 +65,7 @@ The best install order is right before EET_End.
 	- Faldorn for BG2EE (component 15) automatically detects Lava's optional Faldorn for Siege of Dragonspear. Install both before Continuous_End for continuity through BG1, SoD, SoA and ToB. A living companion recruited in BG1 or SoD returns in the Druid Grove. If she died, the messenger quest does not start. SoD keeps its own recruitment XP rules.
 
 	- Shar-Teel for BG2EE (component 16) automatically detects Elminster's optional Shar-Teel NPC for SoD. Install the SoD mod first, then Lava's BG2EE mod, then Continuous_End. A living BG1 recruit returns in the SoD prison. If recruited in either campaign and still alive, she returns in Bodhi's lair on either faction path. SoD keeps its recruitment XP tiers without lowering existing XP. Angelo's restrictions, the Shadow Thieves duel and Lava's faction kits for unkitted fighters still apply.
+	- SkitiaNPCs (component 17) connects Emily, Helga, Kale, Recorder and Vienxay individually. Install any of their BG1 mods and SkitiaNPCs before Continuous_End, then run EET_End. A living former recruit returns at the normal SoA encounter with their existing class, kit and progression. BG2 kit options apply to newly created companions. Isaac is outside this component.
 
 	- Kivan bg2 Component : Install only Continuous Kivan.
 

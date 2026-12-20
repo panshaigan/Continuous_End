@@ -1,0 +1,8 @@
+%gear%
+IF
+    Global("JOSkitiaGear","LOCALS",1)
+THEN
+    RESPONSE #100
+        SetGlobal("JOSkitiaGear","LOCALS",2)
+        Continue()
+END

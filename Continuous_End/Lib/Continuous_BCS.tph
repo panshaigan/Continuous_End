@@ -228,6 +228,24 @@ END
 ACTION_IF Continuous_SharTeel = 1 AND MOD_IS_INSTALLED ~SharTeelBG2EE.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~16~ BEGIN
 	OUTER_SET Continuous_SharTeel = 2
 END
+// SkitiaNPCs bundles the sequels, but the original companions install independently.
+ACTION_CLEAR_ARRAY jo_skitia
+ACTION_IF Continuous_Skitia = 1 AND MOD_IS_INSTALLED ~Setup-SkitiaNPCs.tp2~ 0 AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ 17 BEGIN
+	ACTION_DEFINE_ASSOCIATIVE_ARRAY jo_skitia_pairs BEGIN
+		X3Emi => X3mily X3Hel => X3Helga X3Kal => X3Kale X3Reb => X3Rec X3Vie => X3Vien
+	END
+	ACTION_PHP_EACH jo_skitia_pairs AS bg2 => bg1 BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%bg1%.cre~ AND FILE_EXISTS_IN_GAME ~%bg2%.cre~ AND FILE_EXISTS_IN_GAME ~%bg2%25.cre~ BEGIN
+			OUTER_SPRINT $jo_skitia("%bg2%") ~%bg1%~
+		END
+	END
+	// Skitia 1.1 uses UNLESS ~X3Hel~, which also matches X3Helga.
+	// Restore both missing rows before Continuous_XP reads the ToB override.
+	ACTION_IF VARIABLE_IS_SET $jo_skitia(X3Hel) BEGIN
+		APPEND ~pdialog.2da~ ~X3Hel X3HelP X3HelJ X3HelD X3Hel25P X3Hel25J X3Hel25D X3Hel25~ UNLESS ~^X3Hel[ 	]~
+		APPEND ~interdia.2da~ ~X3Hel BX3Hel BX3Hel25~ UNLESS ~^X3Hel[ 	]~
+	END
+END
 	// XzarMontaron
 ACTION_IF Continuous_XzarMontaron = 1 AND MOD_IS_INSTALLED ~XzarAndMontaron.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~14~ BEGIN
 	OUTER_SET Continuous_XzarMontaron = 2
@@ -705,6 +723,9 @@ END
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#SHT"~ ~\1SharTeel"~
 		END
 	// SharTeel BG2 END
+			PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)%old_dv%"~ ~\1%actor%"~
+			END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			PATCH_PHP_EACH jo_xzm AS old_dv => actor BEGIN
@@ -1256,6 +1277,9 @@ END
 // NEW MOD BG2 START
 // NEW MOD BG2 END
 		END
+		PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"%old_dv%"OB~ ~"%actor%"OB~
+		END
 		// In compiled BCS only object names end in "OB. This also covers
 		// targets added by other mods without renaming any resource arguments.
 		PATCH_IF Continuous_Khalid = 2 BEGIN
@@ -1279,6 +1303,9 @@ BUT_ONLY
 
 // Only patch the companions enabled by this component.
 ACTION_CLEAR_ARRAY jo_recruits
+ACTION_PHP_EACH jo_skitia AS bg2 => bg1 BEGIN
+    OUTER_SPRINT $jo_recruits("%bg2%") ~%bg2%~
+END
 ACTION_IF Continuous_Alora = 2 BEGIN OUTER_SPRINT $jo_recruits(CMALORA) ~CMALORA~ END
 ACTION_IF Continuous_Ajantis = 2 BEGIN OUTER_SPRINT $jo_recruits(C#Ajantis) ~C#AJAN~ END
 ACTION_IF Continuous_Branwen = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Bran) ~O#BranS~ END

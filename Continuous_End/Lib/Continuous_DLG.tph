@@ -482,6 +482,15 @@ Same as Continuous_BCS.tph
 			END
 		END
 	// SharTeel BG2 END
+		// The same tokens name scripts, dialogues, globals and creatures.
+		PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+			COUNT_REGEXP_INSTANCES ~"%old_dv%"~ jo_matches
+			PATCH_IF jo_matches BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ActionOverride\|AddXPObject\|Alignment\|BeenInParty\|ChangeAlignment\|ChangeClass\|ChangeGeneral\|CheckSpellState\|Class\|CutSceneId\|Dead\|DisplayStringHead\|FaceObject\|ForceSpell\|HPLT\|HPPercentLT\|InActiveArea\|InMyArea\|InParty\|InPartyAllowDead\|IsGabber\|IsOverMe\|IsValidForPartyDialogue\|Kit\|MoveGlobalObject\|MoveToObject\|Name\|NumDead\|NumDeadGT\|NumDeadLT\|Range\|ReallyForceSpell\|ReallyForceSpellDead\|See\|SetPlayerSound\|StartDialogNoSet\|StartDialogueNoSet\|StateCheck\)([ 	]*"\)%old_dv%"~ ~\1%actor%"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ApplySpellRES\|AreaCheckObject\|CreateCreatureObject\|CreateVisualEffectObject\|GiveItem\|GiveItemCreate\|MoveGlobal\|XEquipItem\)("[^"]*",[ 	]*\)"%old_dv%"~ ~\1"%actor%"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\bTakeItemReplace("[^"]*",[ 	]*"[^"]*",[ 	]*\)"%old_dv%"~ ~\1"%actor%"~
+			END
+		END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			PATCH_PHP_EACH jo_xzm AS old_dv => actor BEGIN
