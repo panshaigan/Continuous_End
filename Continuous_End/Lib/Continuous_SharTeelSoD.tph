@@ -1,0 +1,55 @@
+// Elminster's SoD mod already uses SharTeel. Leave the tomb party, the
+// prison quest, BDCUT61's LeaveParty and the early dialogue tables intact.
+PRINT ~Connecting Shar-Teel NPC for Siege of Dragonspear...~
+
+// Keep the palace dismissal, but park the saved actor in her cell.
+COPY_EXISTING ~BD0103.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~ActionOverride("SharTeel",DestroySelf())~ ~ActionOverride("SharTeel",ChangeAIScript("K9SHAR",OVERRIDE))
+	MoveGlobal("BD0104","SharTeel",[1225.307])~
+	END
+BUT_ONLY
+
+COPY_EXISTING ~BD0104.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		// Both routes lock Door06 and create a guard. Respect both one-shot
+		// flags even if a new prisoner joins and later leaves the area.
+		REPLACE_TEXTUALLY ~\bGlobal("k9sharteelspawn","MYAREA",0)~ ~\0
+	Global("Continuous_SoD_sharteel","MYAREA",0)
+	!InPartyAllowDead("SharTeel")
+	!InMyArea("SharTeel")~
+		// JoinParty makes her global. An ignored prisoner must stay local
+		// so she cannot compete with Lava's fresh SoA actor.
+		REPLACE_TEXTUALLY ~ActionOverride("SharTeel",MakeGlobal\(Override\)?())~ ~~
+
+		// A palace dismissal is already in BD0104. A former recruit left
+		// elsewhere still needs K9's MoveGlobal and the same prison setup.
+		REPLACE_TEXTUALLY ~OR(2)[ %TAB%%WNL%]+BeenInParty("SharTeel")[ %TAB%%WNL%]+Exists("SharTeel")~ ~BeenInParty("SharTeel")~
+		REPLACE_TEXTUALLY ~!InParty("SharTeel")[ %TAB%%WNL%]+!InMyArea("SharTeel")~ ~Global("k9sharteelspawn","MYAREA",0)~
+		REPLACE_TEXTUALLY ~ActionOverride("SharTeel",SetDialogue("BDSHARTE"))~ ~\0
+	ActionOverride("SharTeel",SetGlobal("KickedOut","LOCALS",0))
+	ActionOverride("SharTeel",SetGlobal("BD_JOINXP","LOCALS",0))
+	ActionOverride("SharTeel",SetNumTimesTalkedTo(0))~
+	END
+BUT_ONLY
+
+// EET's chapter cleanup must not destroy a dismissed companion before
+// the next campaign's area script can move her.
+COPY_EXISTING ~SHARTEEL.bcs~ ~override~
+              ~K9SHAR.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~!InPartyAllowDead(Myself)[ %TAB%%WNL%]+GlobalGT("CHAPTER","GLOBAL",\(7\|13\))~ ~\0
+	!BeenInParty("SharTeel")~
+		// Keep K9's thief catch-up tiers, but never lower a BG1 thief's XP.
+		PATCH_IF ~%SOURCE_RES%~ STRING_EQUAL_CASE ~K9SHAR~ BEGIN
+			REPLACE_TEXTUALLY ~XPLT(Myself,64001)\([^#]*#100[ %TAB%%WNL%]+SetGlobal("k9sharteelthief","GLOBAL",1)[ %TAB%%WNL%]+ChangeStat(Myself,XP,\(26000\|46000\),SET)\)~ ~XPLT(Myself,\2)\1~
+		END
+	END
+BUT_ONLY
+
+// The guard sets 1, then BD0104 opens the door and advances it to 2.
+COPY_EXISTING ~BDSHARTE.dlg~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~\bGlobal("k9shar_unlock_door","GLOBAL",1)~ ~GlobalGT("k9shar_unlock_door","GLOBAL",0)~
+	END
+BUT_ONLY

@@ -63,7 +63,8 @@ The best install order is right before EET_End.
 	- The Return of Xzar and Montaron (component 14) reuses each living former companion independently during the resurrection ritual. Both must be alive in the BG1 save. Never-recruited companions use Lava's original creatures.
 
 	- Faldorn for BG2EE (component 15) automatically detects Lava's optional Faldorn for Siege of Dragonspear. Install both before Continuous_End for continuity through BG1, SoD, SoA and ToB. A living companion recruited in BG1 or SoD returns in the Druid Grove. If she died, the messenger quest does not start. SoD keeps its own recruitment XP rules.
-	- Shar-Teel for BG2EE (component 16) reuses the living BG1 companion in Bodhi's lair on either faction path. Angelo's restrictions and the Shadow Thieves duel still apply. Lava's faction kit applies only to unkitted fighters.
+
+	- Shar-Teel for BG2EE (component 16) automatically detects Elminster's optional Shar-Teel NPC for SoD. Install the SoD mod first, then Lava's BG2EE mod, then Continuous_End. A living BG1 recruit returns in the SoD prison. If recruited in either campaign and still alive, she returns in Bodhi's lair on either faction path. SoD keeps its recruitment XP tiers without lowering existing XP. Angelo's restrictions, the Shadow Thieves duel and Lava's faction kits for unkitted fighters still apply.
 
 	- Kivan bg2 Component : Install only Continuous Kivan.
 
