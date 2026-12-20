@@ -17,6 +17,7 @@
 - Isra                         // Ok
 - Khalid                       // Ok
 - Kivan                        // Ok
+- M'Khiin                      // Ok (SoD to M'Khiin BG2 Nightly)
 - Montaron                     // Ok
 - Region of terror             // Ok
 - Shar-Teel for BG2EE          // Ok (includes optional Shar-Teel NPC for SoD by Elminster)

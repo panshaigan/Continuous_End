@@ -1,0 +1,38 @@
+// Nightly excludes EET and places the encounter after the alternate portrait
+// BEGIN. Run the supplied installer actions in memory, skipping portrait 10.
+COPY - ~mkhiinbg2/setup-mkhiinbg2.tp2~ ~.../jo_mkhiin.tph~
+	SET core = INDEX_BUFFER (EXACT_MATCH ~APPEND ~)
+	SET portrait = INDEX_BUFFER (EXACT_MATCH ~BEGIN @2 DESIGNATED 10~)
+	SET scripts = INDEX_BUFFER (EXACT_MATCH ~// Appending All The Things~)
+	SET crossmod = INDEX_BUFFER (EXACT_MATCH ~BEGIN @5 DESIGNATED 20~)
+	PATCH_IF core < 0 OR portrait <= core OR scripts <= portrait OR crossmod <= scripts BEGIN
+		PATCH_FAIL ~Unrecognized M'Khiin BG2 installer. Expected the Nightly layout.~
+	END
+	DELETE_BYTES crossmod (BUFFER_LENGTH - crossmod)
+	DELETE_BYTES portrait (scripts - portrait)
+	PATCH_IF jo_mk_core BEGIN
+		DELETE_BYTES 0 core
+	END ELSE BEGIN
+		DELETE_BYTES 0 portrait
+	END
+	REPLACE_TEXTUALLY ~[%]MOD_FOLDER[%]~ ~mkhiinbg2~
+	REPLACE_TEXTUALLY ~[%]LANGUAGE[%]~ ~english~
+
+WITH_TRA ~mkhiinbg2/translations/english/Epilogues.tra~
+         ~mkhiinbg2/translations/english/Items.tra~
+         ~mkhiinbg2/translations/english/MkhiinSS.tra~
+         ~mkhiinbg2/translations/english/JournalEntries.tra~
+         ~mkhiinbg2/translations/english/cutscenes.tra~ BEGIN
+	INCLUDE ~.../jo_mkhiin.tph~
+END
+
+ACTION_IF jo_mk_core AND MOD_IS_INSTALLED ~setup-zdbae.tp2~ 0 BEGIN
+	// Both Baeloth templates use the same actor. His ToB dialogue has
+	// a different filename, which the Nightly also uses as an actor.
+	COPY - ~mkhiinbg2/crossmod/baebg2.d~ ~.../jo_mk_bae.d~
+		REPLACE_TEXTUALLY ~"ZDBAE25"~ ~"ZDBAE"~
+		PATCH_IF MOD_IS_INSTALLED ~Continuous_End.tp2~ 18 BEGIN
+			REPLACE_TEXTUALLY ~"ZDBAE"~ ~"Baeloth"~
+		END
+	COMPILE ~.../jo_mk_bae.d~
+END

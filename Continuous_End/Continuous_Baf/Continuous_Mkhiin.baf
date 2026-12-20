@@ -1,0 +1,33 @@
+IF
+    Global("BFSKinSpawn","AR0701",0)
+    BeenInParty("MKHIIN")
+    !Dead("MKHIIN")
+    !InPartyAllowDead("MKHIIN")
+    !InMyArea("MKHIIN")
+THEN
+    RESPONSE #100
+        SetInterrupt(FALSE)
+        SetGlobal("BFSKinSpawn","AR0701",1)
+        SetGlobal("BFSMkSoDKnown","GLOBAL",1)
+        ActionOverride("MKHIIN",ChangeAIScript("BFSMKS",OVERRIDE))
+        ActionOverride("MKHIIN",ChangeAIScript("",CLASS))
+        ActionOverride("MKHIIN",ChangeAIScript("",RACE))
+        ActionOverride("MKHIIN",ChangeAIScript("",GENERAL))
+        ActionOverride("MKHIIN",ChangeAIScript("",DEFAULT))
+        ActionOverride("MKHIIN",SetDialogue("BFSMK"))
+        MoveGlobal("AR0701","MKHIIN",[2776.1537])
+        ApplySpellRES("bdresurr","MKHIIN")
+        SmallWait(1)
+        ReallyForceSpellDeadRES("bdrejuve","MKHIIN")
+        ChangeEnemyAlly("MKHIIN",NEUTRAL)
+        ChangeSpecifics("MKHIIN",ALLIES)
+        ActionOverride("MKHIIN",SetNumTimesTalkedTo(0))
+        ActionOverride("MKHIIN",SetGlobal("KickedOut","LOCALS",0))
+        ActionOverride("MKHIIN",Face(SSW))
+        %jo_mk_sounds%
+        CreateCreature("BFSGOB",[2747.1611],SWW)
+        CreateCreature("BFSGB2",[2741.1484],SW)
+        CreateCreature("BFSGB3",[1037.649],SW)
+        SetInterrupt(TRUE)
+        Continue()
+END

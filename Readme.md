@@ -23,7 +23,7 @@
 This mod will apply changes in game, in order to make several NPCs continuous without having to make any modifications to the original mods.
 
 
-Mod included : Alora bg2, Ajantis bg2, Baeloth BG2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Faldorn for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, Region of Terror NPCs, Shar-Teel for BG2EE, SkitiaNPCs, The Return of Xzar and Montaron, Tiax bg2, Xan bg2, Yeslick bg2.
+Mod included : Alora bg2, Ajantis bg2, Baeloth BG2, Branwen bg2, Coran bg2, Dynaheir for BG2EE, Faldorn for BG2EE, Isra bg2, Khalid for BG2EE, Kivan bg2, M'Khiin BG2, Region of Terror NPCs, Shar-Teel for BG2EE, SkitiaNPCs, The Return of Xzar and Montaron, Tiax bg2, Xan bg2, Yeslick bg2.
 
 The first time a supported companion is in the party in each BG2 campaign, they catch up to 90% of the protagonist's XP, rounded down. The minimum is 161,000 XP in Shadows of Amn and 2,500,000 XP in Throne of Bhaal. This also covers companions who stay in the party when ToB starts. Existing XP is never reduced. Allow a few seconds for the awards to finish, then level up manually. Dismissing and recruiting the companion again in the same campaign gives no further bonus.
 
@@ -39,6 +39,14 @@ The mod need to be installed :
 - *Before* EET_End.
 
 The best install order is right before EET_End.
+
+### M'Khiin BG2 Nightly on EET
+
+The Nightly installer only accepts BG2EE and places the encounter scripts under its optional portrait. For EET, extract the mod so that `mkhiinbg2/setup-mkhiinbg2.tp2` is in the game folder. Install Baeloth BG2 first if you want the crossmod banters.
+
+1. Select Continuous_End component **119** to install the English Nightly with the default portrait, encounter scripts, epilogues and, when Baeloth BG2 is installed, their crossmod dialogue. Skip 119 if you already installed M'Khiin BG2 separately.
+2. Select **0** for all supported companions or **19** for M'Khiin alone.
+3. Run EET_End.
 
 
 
@@ -67,6 +75,8 @@ The best install order is right before EET_End.
 	- Shar-Teel for BG2EE (component 16) automatically detects Elminster's optional Shar-Teel NPC for SoD. Install the SoD mod first, then Lava's BG2EE mod, then Continuous_End. A living BG1 recruit returns in the SoD prison. If recruited in either campaign and still alive, she returns in Bodhi's lair on either faction path. SoD keeps its recruitment XP tiers without lowering existing XP. Angelo's restrictions, the Shadow Thieves duel and Lava's faction kits for unkitted fighters still apply.
 	- SkitiaNPCs (component 17) connects Emily, Helga, Kale, Recorder and Vienxay individually. Install any of their BG1 mods and SkitiaNPCs before Continuous_End, then run EET_End. A living former recruit returns at the normal SoA encounter with their existing class, kit and progression. BG2 kit options apply to newly created companions. Isaac is outside this component.
 	- Baeloth BG2 (component 18) brings a living BG1 or SoD recruit back at the Copper Coronet with his spell choices, kit and progression. The Coronet encounter still follows Hendak's plot. A never-recruited Baeloth uses the BG2 mod's creature. The Fate Spirit recalls the saved SoA actor in a continuing game and summons a fresh Baeloth when starting in ToB.
+
+	- M'Khiin BG2 (component 19) brings a living SoD recruit to the Temple District sewers with her saved progression and equipment. A first meeting uses the BG2 creature. The Fate Spirit recalls a living SoA recruit or creates a new M'Khiin for a direct ToB start.
 
 	- Kivan bg2 Component : Install only Continuous Kivan.
 
