@@ -462,6 +462,16 @@ Same as Continuous_BCS.tph
 			END
 		END
 	// Dynaheir BG2 END
+	// Faldorn BG2 START
+		PATCH_IF Continuous_Faldorn = 2 BEGIN
+			// Match only actor arguments. Keep resource names and quest globals intact.
+			COUNT_REGEXP_INSTANCES ~"L#FALD"~ jo_faldorn_matches
+			PATCH_IF jo_faldorn_matches > 0 BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ActionOverride\|AddXPObject\|BeenInParty\|IsGabber\|Kit\|ReallyForceSpell\|DisplayString\|ChangeGeneral\|CheckSpellState\|CutSceneId\|Dead\|DisplayStringHead\|FaceObject\|InActiveArea\|InMyArea\|InParty\|InPartyAllowDead\|IsOverMe\|MoveGlobalObject\|Name\|ReallyForceSpellDead\|See\|SetPlayerSound\|StartDialogNoSet\|StartDialogueNoSet\|StateCheck\)([ ]*"\)L#FALD"~ ~\1Faldorn"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(AreaCheckObject\|ApplySpellRES\|CreateCreatureObject\|CreateVisualEffectObject\|GiveItemCreate\|MoveGlobal\)("[^"]*",[ ]*\)"L#FALD"~ ~\1"Faldorn"~
+			END
+		END
+	// Faldorn BG2 END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			PATCH_PHP_EACH jo_xzm AS old_dv => actor BEGIN

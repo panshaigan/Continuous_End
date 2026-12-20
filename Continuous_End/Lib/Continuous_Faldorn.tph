@@ -1,0 +1,87 @@
+// Faldorn for BG2EE
+ACTION_IF Continuous_Faldorn = 2 BEGIN
+	PRINT ~Installation of Continuous_Faldorn...~
+
+	// Keep BG1 and SoD rows intact. EET_End derives the 25 rows from PDIALOG
+	// and INTERDIA when they have not yet been split out.
+	ACTION_FOR_EACH table IN PDIALOG INTERDIA 25DIALOG 25BANTER BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%table%.2da~ BEGIN
+			COPY_EXISTING ~%table%.2da~ ~override~
+				COUNT_REGEXP_INSTANCES ~^L#FALD[ 	]~ jo_faldorn_matches
+				PATCH_IF jo_faldorn_matches > 0 BEGIN
+					PRETTY_PRINT_2DA
+					REPLACE_TEXTUALLY ~^Faldorn .*[%newline%]*~ ~~
+					REPLACE_TEXTUALLY ~^L#FALD ~ ~Faldorn ~
+					PRETTY_PRINT_2DA
+				END
+			BUT_ONLY
+		END
+	END
+
+	COPY_EXISTING ~L#FAL.cre~ ~override~
+	              ~L#FAL25.cre~ ~override~
+		WRITE_ASCIIE DEATHVAR ~Faldorn~ (32)
+	BUT_ONLY
+
+	// Both the mod and EET can supply fixed XP tiers. Only the shared
+	// Continuous_XP award should run, including for a fresh ToB summon.
+	COPY_EXISTING ~L#FAL.bcs~ ~override~
+	              ~L#FAL25.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~\bGlobal("BD_JOINXP","LOCALS",0)~ ~False()~
+		END
+	BUT_ONLY
+
+	// Only new recruits use the original cutscene. Suppress the messenger for a dead companion.
+	COPY_EXISTING ~AR2000.bcs~ ~override~
+	              ~AR1900.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~\bGlobal("L#FaldornReturns","GLOBAL",0)~ ~\0
+	!Dead("Faldorn")~
+			REPLACE_TEXTUALLY ~\bGlobal("L#FaldornReturns","GLOBAL",3)~ ~\0
+	!BeenInParty("Faldorn")
+	!Dead("Faldorn")
+	!InMyArea("Faldorn")~
+		END
+	BUT_ONLY
+
+	// Read Lava's sound set and biography from the installed CRE. The optional
+	// PID repair cutscene also starts dialogue, so don't run it during CS1.
+	OUTER_SPRINT jo_fal_sounds ~~
+	COPY_EXISTING - ~L#FAL.cre~ ~override~
+		FOR (slot = 0; slot < 100; ++slot) BEGIN
+			READ_LONG (0xa4 + 4 * slot) sound
+			PATCH_IF sound > 0 AND sound < 0x7fffffff BEGIN
+				SPRINT jo_fal_sounds ~%jo_fal_sounds%
+		SetPlayerSound("Faldorn",%sound%,%slot%)~
+			END
+		END
+
+	COPY_EXISTING ~L#FALCS1.bcs~ ~override/JOFALCS1.bcs~
+		DECOMPILE_AND_PATCH BEGIN
+			SPRINT spawn ~CreateCreature("L#FAL",\[960\.410\],[^)]*)~
+			COUNT_REGEXP_INSTANCES ~%spawn%~ matches
+			PATCH_IF matches != 1 BEGIN
+				PATCH_FAIL ~Unexpected Faldorn spawn in L#FALCS1~
+			END
+			REPLACE_TEXTUALLY ~%spawn%~ ~MoveGlobal("AR1900","Faldorn",[960.410])
+		ActionOverride("Faldorn",ChangeAIScript("L#FAL",OVERRIDE))
+		ActionOverride("Faldorn",ChangeAIScript("L#FAL",CLASS))
+		ActionOverride("Faldorn",ChangeAIScript("",RACE))
+		ActionOverride("Faldorn",ChangeAIScript("",GENERAL))
+		ActionOverride("Faldorn",ChangeAIScript("",DEFAULT))
+		ActionOverride("Faldorn",SetDialog("L#FAL"))
+		ApplySpellRES("bdresurr","Faldorn")
+		SmallWait(1)
+		ReallyForceSpellDeadRES("bdrejuve","Faldorn")
+		ChangeEnemyAlly("Faldorn",NEUTRAL)
+		ChangeSpecifics("Faldorn",NORMAL)
+		ActionOverride("Faldorn",SetNumTimesTalkedTo(0))
+		ActionOverride("Faldorn",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("Faldorn",CreateItem("L#FALNEC",1,0,0))
+		ActionOverride("Faldorn",EquipItem("L#FALNEC"))
+		ActionOverride("Faldorn",Face(SSW))%jo_fal_sounds%~
+		END
+
+	EXTEND_TOP ~AR1900.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Faldorn.baf~
+END

@@ -198,6 +198,10 @@ END
 ACTION_IF Continuous_Dynaheir = 1 AND MOD_IS_INSTALLED ~DynaheirBG2EE.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~13~ BEGIN
 	OUTER_SET Continuous_Dynaheir = 2
 END
+	// Faldorn
+ACTION_IF Continuous_Faldorn = 1 AND MOD_IS_INSTALLED ~FaldornBG2.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~15~ BEGIN
+	OUTER_SET Continuous_Faldorn = 2
+END
 	// XzarMontaron
 ACTION_IF Continuous_XzarMontaron = 1 AND MOD_IS_INSTALLED ~XzarAndMontaron.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ ~14~ BEGIN
 	OUTER_SET Continuous_XzarMontaron = 2
@@ -663,6 +667,12 @@ END
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#DYN"~ ~\1Dynaheir"~
 		END
 	// Dynaheir BG2 END
+	// Faldorn BG2 START
+		PATCH_IF Continuous_Faldorn = 2 BEGIN
+			// These triggers take the death variable as a string.
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#FALD"~ ~\1Faldorn"~
+		END
+	// Faldorn BG2 END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			PATCH_PHP_EACH jo_xzm AS old_dv => actor BEGIN
@@ -1222,6 +1232,9 @@ END
 		PATCH_IF Continuous_Dynaheir = 2 BEGIN
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#DYN"OB~ ~"Dynaheir"OB~
 		END
+		PATCH_IF Continuous_Faldorn = 2 BEGIN
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#FALD"OB~ ~"Faldorn"OB~
+		END
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#XZA"OB~ ~"Xzar"OB~
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"L#MON"OB~ ~"Montaron"OB~
@@ -1238,6 +1251,7 @@ ACTION_IF Continuous_Coran = 2 BEGIN OUTER_SPRINT $jo_recruits(O#Coran) ~O#Coran
 ACTION_IF Continuous_Isra = 2 BEGIN OUTER_SPRINT $jo_recruits(rh#isra2) ~RH#ISR~ END
 ACTION_IF Continuous_Khalid = 2 BEGIN OUTER_SPRINT $jo_recruits(L#KHALID) ~L#KHA~ END
 ACTION_IF Continuous_Dynaheir = 2 BEGIN OUTER_SPRINT $jo_recruits(L#DYN) ~L#DYN~ END
+ACTION_IF Continuous_Faldorn = 2 BEGIN OUTER_SPRINT $jo_recruits(L#FALD) ~L#FAL~ END
 ACTION_IF Continuous_XzarMontaron = 2 BEGIN
     OUTER_SPRINT $jo_recruits(L#XZA) ~L#XZA~
     OUTER_SPRINT $jo_recruits(L#MON) ~L#MON~

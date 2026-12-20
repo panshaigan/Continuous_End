@@ -13,6 +13,7 @@
 - Branwen                      // Ok
 - Coran                        // Ok
 - Dynaheir                     // Ok
+- Faldorn                      // Ok
 - Isra                         // Ok
 - Khalid                       // Ok
 - Kivan                        // Ok
@@ -23,7 +24,6 @@
 - Xzar                         // Ok
 - Yeslick                      // Ok
 
-- Faldorn                              // No
 - Quayle                               // No
 - Sharteel                             // No
 - Skie                                 // No

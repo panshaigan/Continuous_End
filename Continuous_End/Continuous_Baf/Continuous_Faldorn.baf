@@ -1,0 +1,10 @@
+IF
+	AreaCheck("AR1900")
+	Global("L#FaldornReturns","GLOBAL",3)
+	BeenInParty("Faldorn")
+	!Dead("Faldorn")
+	!InMyArea("Faldorn")
+THEN
+	RESPONSE #100
+		StartCutScene("JOFALCS1")
+END
