@@ -1,0 +1,68 @@
+// Lava's SoD companion already uses Faldorn. Keep the BG and BD dialogue
+// rows, the opening tomb sequence and SoD's own BD_JOINXP thresholds.
+PRINT ~Connecting Faldorn for Siege of Dragonspear...~
+
+// The palace dismisses the prologue party. Park her at Lava's encounter
+// until BD0050 runs its normal setup, including the Flaming Fist recruit.
+COPY_EXISTING ~BD0103.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",DestroySelf())~ ~ActionOverride("Faldorn",ChangeAIScript("BDFALDOR",OVERRIDE))
+	MoveGlobal("BD0050","Faldorn",[770.750])~
+	END
+BUT_ONLY
+
+COPY_EXISTING ~BD0050.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~\bGlobal("BD_SPAWN_FALDORN","GLOBAL",0)~ ~\0
+	!Dead("Faldorn")
+	!InPartyAllowDead("Faldorn")~
+		REPLACE_TEXTUALLY ~!BeenInParty("Faldorn")~ ~\0
+	!InMyArea("Faldorn")~
+		// v1.1 uses a nine-character resref on the returning path.
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",ChangeAIScript("BDFALDORN",OVERRIDE))~ ~ActionOverride("Faldorn",ChangeAIScript("BDFALDOR",OVERRIDE))~
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",SetDialogue("BDFALDORN"))~ ~ActionOverride("Faldorn",SetDialogue("BDFALDOR"))~
+		// JoinParty makes the new actor global. Leave an ignored recruit local
+		// so she cannot compete with the fresh L#FAL in the Grove.
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",MakeGlobalOverride())~ ~~
+	END
+BUT_ONLY
+
+// The first recruitment sets bd_joined in the guard's dialogue. Later
+// JoinParty calls must also rearm SoD's dismissal and camp scripts.
+<<<<<<<< .../jo_faldorn_sod.baf
+IF
+	InParty(Myself)
+	Global("L#SDFaldornExpedition","GLOBAL",1)
+	Global("bd_joined","LOCALS",0)
+THEN
+	RESPONSE #100
+		SetGlobal("bd_joined","LOCALS",1)
+		SetGlobal("bd_npc_camp","LOCALS",0)
+		Continue()
+END
+>>>>>>>>
+EXTEND_TOP ~BDFALDOR.bcs~ ~.../jo_faldorn_sod.baf~
+
+// Lava compiles the dismissal and rejoin states into BDFALDOR, not BDFALDOP.
+COPY_EXISTING ~BD7100.bcs~ ~override~
+              ~BD3000.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",SetDialogue("BDFALDOP"))~ ~ActionOverride("Faldorn",SetDialogue("BDFALDOR"))~
+	END
+BUT_ONLY
+
+COPY_EXISTING ~BDFALDOR.dlg~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~\bGlobal("L#FaldornSoDJoined","GLOBAL",1)~ ~Global("L#SDFaldornJoined","GLOBAL",1)~
+	END
+BUT_ONLY
+
+// Use the flag actually set by the Avernus dismissal dialogue. Only bring
+// expedition members back to the castle, and retain both for the SoA move.
+COPY_EXISTING ~BDCUT59B.bcs~ ~override~
+	DECOMPILE_AND_PATCH BEGIN
+		REPLACE_TEXTUALLY ~\bGlobal("L#SDfaldornkicked_bd4700","GLOBAL",\([01]\))~ ~Global("L#SDFaldornExpedition","GLOBAL",1)
+	Global("L#SDFaldorn_kicked_bd4700","GLOBAL",\1)~
+		REPLACE_TEXTUALLY ~ActionOverride("Faldorn",DestroySelf())~ ~ActionOverride("Faldorn",Face(S))~
+	END
+BUT_ONLY

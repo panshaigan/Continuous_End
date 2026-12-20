@@ -2,6 +2,12 @@
 ACTION_IF Continuous_Faldorn = 2 BEGIN
 	PRINT ~Installation of Continuous_Faldorn...~
 
+	// A SoD installation imported from BGEE need not appear in EET's WeiDU.log.
+	ACTION_IF FILE_EXISTS_IN_GAME ~L#SDF.cre~ AND FILE_EXISTS_IN_GAME ~L#SDFFF.dlg~
+	          AND FILE_EXISTS_IN_GAME ~BDFALDOR.bcs~ BEGIN
+		INCLUDE ~Continuous_End/Lib/Continuous_FaldornSoD.tph~
+	END
+
 	// Keep BG1 and SoD rows intact. EET_End derives the 25 rows from PDIALOG
 	// and INTERDIA when they have not yet been split out.
 	ACTION_FOR_EACH table IN PDIALOG INTERDIA 25DIALOG 25BANTER BEGIN
