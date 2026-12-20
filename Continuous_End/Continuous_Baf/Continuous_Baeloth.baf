@@ -1,0 +1,29 @@
+IF
+    Global("ZDBAEExists","GLOBAL",0)
+    !Global("SpawnFreedGladiators","AR0406",1)
+    BeenInParty("Baeloth")
+    !Dead("Baeloth")
+    !InPartyAllowDead("Baeloth")
+THEN
+    RESPONSE #100
+        SetInterrupt(FALSE)
+        SetGlobal("ZDBAEExists","GLOBAL",1)
+        ActionOverride("Baeloth",ChangeAIScript("zdbaes",OVERRIDE))
+        ActionOverride("Baeloth",ChangeAIScript("",CLASS))
+        ActionOverride("Baeloth",ChangeAIScript("",RACE))
+        ActionOverride("Baeloth",ChangeAIScript("",GENERAL))
+        ActionOverride("Baeloth",ChangeAIScript("",DEFAULT))
+        ActionOverride("Baeloth",SetDialogue("ZDBAE"))
+        MoveGlobal("AR0406","Baeloth",[2340.1650])
+        ApplySpellRES("bdresurr","Baeloth")
+        SmallWait(1)
+        ReallyForceSpellDeadRES("bdrejuve","Baeloth")
+        ChangeEnemyAlly("Baeloth",NEUTRAL)
+        ChangeSpecifics("Baeloth",ALLIES)
+        ActionOverride("Baeloth",SetNumTimesTalkedTo(0))
+        ActionOverride("Baeloth",SetGlobal("KickedOut","LOCALS",0))
+        ActionOverride("Baeloth",Face(NE))
+        %jo_baeloth_sounds%
+        SetInterrupt(TRUE)
+        Continue()
+END

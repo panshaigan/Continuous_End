@@ -483,7 +483,7 @@ Same as Continuous_BCS.tph
 		END
 	// SharTeel BG2 END
 		// The same tokens name scripts, dialogues, globals and creatures.
-		PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+		PATCH_PHP_EACH jo_actor_aliases AS old_dv => actor BEGIN
 			COUNT_REGEXP_INSTANCES ~"%old_dv%"~ jo_matches
 			PATCH_IF jo_matches BEGIN
 				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ActionOverride\|AddXPObject\|Alignment\|BeenInParty\|ChangeAlignment\|ChangeClass\|ChangeGeneral\|CheckSpellState\|Class\|CutSceneId\|Dead\|DisplayStringHead\|FaceObject\|ForceSpell\|HPLT\|HPPercentLT\|InActiveArea\|InMyArea\|InParty\|InPartyAllowDead\|IsGabber\|IsOverMe\|IsValidForPartyDialogue\|Kit\|MoveGlobalObject\|MoveToObject\|Name\|NumDead\|NumDeadGT\|NumDeadLT\|Range\|ReallyForceSpell\|ReallyForceSpellDead\|See\|SetPlayerSound\|StartDialogNoSet\|StartDialogueNoSet\|StateCheck\)([ 	]*"\)%old_dv%"~ ~\1%actor%"~

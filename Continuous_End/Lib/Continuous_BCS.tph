@@ -263,6 +263,27 @@ END
 
 
 
+ACTION_CLEAR_ARRAY jo_actor_aliases
+ACTION_PHP_EACH jo_skitia AS bg2 => bg1 BEGIN
+	OUTER_SPRINT $jo_actor_aliases(~%bg2%~) ~%bg1%~
+END
+ACTION_IF Continuous_Baeloth = 1 AND MOD_IS_INSTALLED ~setup-zdbae.tp2~ 0 AND NOT MOD_IS_INSTALLED ~Continuous_End.tp2~ 18 BEGIN
+	OUTER_SET Continuous_Baeloth = 2
+	OUTER_SPRINT $jo_actor_aliases(ZDBAE) ~Baeloth~
+
+	// BaeBG2 lists the ToB dialogue in the override column. Resolve the real
+	// script before the shared XP installer reads the row under its old key.
+	COPY_EXISTING ~pdialog.2da~ ~override~
+		READ_2DA_ENTRIES_NOW jo_pdialog 8
+		FOR (row = 0; row < jo_pdialog; ++row) BEGIN
+			READ_2DA_ENTRY_FORMER jo_pdialog row 0 dv
+			PATCH_IF ~%dv%~ STR_EQ ~ZDBAE~ BEGIN
+				SET_2DA_ENTRY row 7 8 ~zdbae25s~
+			END
+		END
+	BUT_ONLY
+END
+
 //                                    BCS                                           //
 
 	COPY_EXISTING_REGEXP GLOB ~^.+\.bcs$~ ~override~
@@ -723,7 +744,7 @@ END
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)L#SHT"~ ~\1SharTeel"~
 		END
 	// SharTeel BG2 END
-			PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+			PATCH_PHP_EACH jo_actor_aliases AS old_dv => actor BEGIN
 				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(BeenInParty\|Dead\|Name\|NumDead\|NumDeadGT\|NumDeadLT\)("\)%old_dv%"~ ~\1%actor%"~
 			END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
@@ -1277,7 +1298,7 @@ END
 // NEW MOD BG2 START
 // NEW MOD BG2 END
 		END
-		PATCH_PHP_EACH jo_skitia AS old_dv => actor BEGIN
+		PATCH_PHP_EACH jo_actor_aliases AS old_dv => actor BEGIN
 			REPLACE_TEXTUALLY CASE_INSENSITIVE ~"%old_dv%"OB~ ~"%actor%"OB~
 		END
 		// In compiled BCS only object names end in "OB. This also covers
@@ -1315,6 +1336,7 @@ ACTION_IF Continuous_Khalid = 2 BEGIN OUTER_SPRINT $jo_recruits(L#KHALID) ~L#KHA
 ACTION_IF Continuous_Dynaheir = 2 BEGIN OUTER_SPRINT $jo_recruits(L#DYN) ~L#DYN~ END
 ACTION_IF Continuous_Faldorn = 2 BEGIN OUTER_SPRINT $jo_recruits(L#FALD) ~L#FAL~ END
 ACTION_IF Continuous_SharTeel = 2 BEGIN OUTER_SPRINT $jo_recruits(L#SHT) ~L#SHT~ END
+ACTION_IF Continuous_Baeloth = 2 BEGIN OUTER_SPRINT $jo_recruits(ZDBAE) ~zdbaes~ END
 ACTION_IF Continuous_XzarMontaron = 2 BEGIN
     OUTER_SPRINT $jo_recruits(L#XZA) ~L#XZA~
     OUTER_SPRINT $jo_recruits(L#MON) ~L#MON~

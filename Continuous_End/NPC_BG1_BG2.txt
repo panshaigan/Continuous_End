@@ -9,6 +9,7 @@
 
 - Ajantis                      // Ok
 - Alora                        // Ok
+- Baeloth                      // Ok (Baeloth BG2)
 - Branwen                      // Ok
 - Coran                        // Ok
 - Dynaheir                     // Ok
