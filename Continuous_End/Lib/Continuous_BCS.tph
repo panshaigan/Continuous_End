@@ -297,6 +297,36 @@ ACTION_IF Continuous_Baeloth = 1 AND MOD_IS_INSTALLED ~setup-zdbae.tp2~ 0 AND NO
 	BUT_ONLY
 END
 
+// A separately installed crossmod has already compiled the second SoA
+// exchange into the recruitment file. Rebuild just that chain before the
+// shared dialogue pass so either standalone component can be installed first.
+ACTION_IF (Continuous_Baeloth = 2 OR Continuous_Mkhiin = 2)
+          AND MOD_IS_INSTALLED ~setup-mkhiinbg2.tp2~ 20 BEGIN
+	COPY_EXISTING ~ZDBAE.dlg~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			COUNT_REGEXP_INSTANCES ~\bGlobal("KinBaeBanterSOA2","GLOBAL",0)~ jo_misplaced
+			REPLACE_TEXTUALLY ~\bGlobal("KinBaeBanterSOA2","GLOBAL",0)~ ~False()~
+		END
+	BUT_ONLY
+	ACTION_IF jo_misplaced BEGIN
+		COPY - ~mkhiinbg2/crossmod/baebg2.d~ ~.../jo_mk_second.d~
+			SET second = INDEX_BUFFER (EXACT_MATCH ~// 2~)
+			SET tob = INDEX_BUFFER (EXACT_MATCH ~// Banters, TOB~)
+			PATCH_IF second < 0 OR tob <= second BEGIN
+				PATCH_FAIL ~Unrecognized M'Khiin and Baeloth banter layout~
+			END
+			DELETE_BYTES tob (BUFFER_LENGTH - tob)
+			DELETE_BYTES 0 second
+			PATCH_INCLUDE ~Continuous_End/Lib/Mkhiin_Banter.tph~
+		COMPILE ~.../jo_mk_second.d~
+	END
+	COPY_EXISTING ~BFSMKB25.dlg~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			PATCH_INCLUDE ~Continuous_End/Lib/Mkhiin_Banter.tph~
+		END
+	BUT_ONLY
+END
+
 //                                    BCS                                           //
 
 	COPY_EXISTING_REGEXP GLOB ~^.+\.bcs$~ ~override~

@@ -1,0 +1,8 @@
+// The second exchange belongs in the banter file, including its replies.
+REPLACE_TEXTUALLY ~\(THEN\|==\)[ 	]+ZDBAE[ 	]+~ ~\1 ZDBAEB ~
+// Both templates share an actor. Keep ZDBAE25B and other resources intact.
+SPRINT bae_actor ~ZDBAE~
+PATCH_IF MOD_IS_INSTALLED ~Continuous_End.tp2~ 18 BEGIN
+	SPRINT bae_actor ~Baeloth~
+END
+REPLACE_TEXTUALLY ~\(\b\(InParty\|See\|InMyArea\|StateCheck\)("\)ZDBAE\(25\)?"~ ~\1%bae_actor%"~

@@ -47,6 +47,22 @@ ACTION_IF Continuous_Baeloth = 2 BEGIN
 	BUT_ONLY
 	EXTEND_TOP ~AR0406.bcs~ ~Continuous_End/Continuous_Baf/Continuous_Baeloth.baf~ EVALUATE_BUFFER
 
+	// The announcer and the gladiator fight can run without a living Baeloth.
+	COPY_EXISTING ~ANNO1.dlg~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~\bGlobal("ZDBAEINTRO0","GLOBAL",0)~ ~\0
+InMyArea("Baeloth")
+!Dead("Baeloth")
+Global("ZDBAE_BEGIN","GLOBAL",0)~
+		END
+	BUT_ONLY
+	COMPILE ~Continuous_End/Continuous_Baf/JOBAEPIT.baf~
+	COPY_EXISTING ~CUT02D.bcs~ ~override~
+		DECOMPILE_AND_PATCH BEGIN
+			REPLACE_TEXTUALLY ~StartCutScene\(Ex\)?("ZDINTRO"\(,FALSE\)?)~ ~StartCutSceneEx("JOBAEPIT",TRUE)~
+		END
+	BUT_ONLY
+
 	// Recognition also applies to a former SoD-only recruit.
 	COPY_EXISTING ~ZDBAE.dlg~ ~override~
 		DECOMPILE_AND_PATCH BEGIN
@@ -67,6 +83,10 @@ BeenInParty("Baeloth")~
 	COPY_EXISTING ~zdbaes.bcs~ ~override~
 	                  ~zdbae25s.bcs~ ~override~
 		DECOMPILE_AND_PATCH BEGIN
+			// Record the first SoA join before XP catch-up can delay EET's
+			// InPartyAllowDead block past an immediate dismissal.
+			REPLACE_TEXTUALLY ~SetGlobal("ZDBAEJOINFIRST","GLOBAL",1)~ ~\0
+    SetGlobal("BaelothPartyBG2","GLOBAL",1)~
 			REPLACE_TEXTUALLY ~\bGlobal("ZDBAEJOINXP","GLOBAL",1)~ ~False()~
 			REPLACE_TEXTUALLY ~\bGlobal("ZDBAE25JOINXP","GLOBAL",0)~ ~False()~
 			REPLACE_TEXTUALLY ~\bGlobal("BD_JOINXP","LOCALS",0)~ ~False()~

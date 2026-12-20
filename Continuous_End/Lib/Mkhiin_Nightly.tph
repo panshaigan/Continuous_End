@@ -27,12 +27,7 @@ WITH_TRA ~mkhiinbg2/translations/english/Epilogues.tra~
 END
 
 ACTION_IF jo_mk_core AND MOD_IS_INSTALLED ~setup-zdbae.tp2~ 0 BEGIN
-	// Both Baeloth templates use the same actor. His ToB dialogue has
-	// a different filename, which the Nightly also uses as an actor.
 	COPY - ~mkhiinbg2/crossmod/baebg2.d~ ~.../jo_mk_bae.d~
-		REPLACE_TEXTUALLY ~"ZDBAE25"~ ~"ZDBAE"~
-		PATCH_IF MOD_IS_INSTALLED ~Continuous_End.tp2~ 18 BEGIN
-			REPLACE_TEXTUALLY ~"ZDBAE"~ ~"Baeloth"~
-		END
+		PATCH_INCLUDE ~Continuous_End/Lib/Mkhiin_Banter.tph~
 	COMPILE ~.../jo_mk_bae.d~
 END

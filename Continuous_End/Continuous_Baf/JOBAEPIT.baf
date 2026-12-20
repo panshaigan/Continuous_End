@@ -1,0 +1,22 @@
+// CUT02D calls this with trigger evaluation enabled after the gladiator dies.
+IF
+    InMyArea("Baeloth")
+    !Dead("Baeloth")
+    Global("ZDBAE_BEGIN","GLOBAL",0)
+THEN
+    RESPONSE #100
+        CutSceneId(Player1)
+        StartCutScene("ZDINTRO")
+END
+
+IF
+    OR(3)
+        !InMyArea("Baeloth")
+        Dead("Baeloth")
+        !Global("ZDBAE_BEGIN","GLOBAL",0)
+THEN
+    RESPONSE #100
+        CutSceneId(Player1)
+        EndCutSceneMode()
+        ActionOverride("GladiatorBear",EscapeArea())
+END
