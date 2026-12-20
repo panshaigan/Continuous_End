@@ -26,6 +26,7 @@ ALWAYS
 	OUTER_SET Continuous_Dynaheir = 0 // DESIGNATED 13
 	OUTER_SET Continuous_XzarMontaron = 0 // DESIGNATED 14
 	OUTER_SET Continuous_Faldorn = 0 // DESIGNATED 15
+	OUTER_SET Continuous_SharTeel = 0 // DESIGNATED 16
 
 	OUTER_SET Continuous_Kivan = 0 // DESIGNATED 10
 
@@ -79,6 +80,7 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 	OUTER_SET Continuous_Dynaheir = 1
 	OUTER_SET Continuous_XzarMontaron = 1
 	OUTER_SET Continuous_Faldorn = 1
+	OUTER_SET Continuous_SharTeel = 1
 
 	OUTER_SET Continuous_Kivan = 1
 
@@ -108,6 +110,7 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 			INCLUDE ~Continuous_End/lib/Continuous_Dynaheir.tph~
 			INCLUDE ~Continuous_End/lib/Continuous_XzarMontaron.tph~
 			INCLUDE ~Continuous_End/lib/Continuous_Faldorn.tph~
+			INCLUDE ~Continuous_End/lib/Continuous_SharTeel.tph~
 			INCLUDE ~Continuous_End/lib/Continuous_Kivan.tph~
 
 			INCLUDE ~Continuous_End/lib/Continuous_Region_of_Terror.tph~
@@ -337,6 +340,20 @@ REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALL
 		INCLUDE ~Continuous_End/lib/Continuous_BCS.tph~
 		INCLUDE ~Continuous_End/lib/Continuous_DLG.tph~
 		INCLUDE ~Continuous_End/lib/Continuous_Faldorn.tph~
+
+BEGIN ~Continuous Shar-Teel for EET (Install after Shar-Teel for BG2EE)~
+DESIGNATED 16
+LABEL ~Continuous_SharTeel_for_EET~
+REQUIRE_PREDICATE GAME_IS ~eet~ ~EET need to be installed.~
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~SharTeelBG2EE.TP2~ ~0~) ~Shar-Teel for BG2EE needs to be installed~
+REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~Continuous_End.TP2~ ~0~) ~All components are already installed~
+REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~0~ AND NOT MOD_IS_INSTALLED ~EET_End.TP2~ ~1~) ~Need to be installed before EET_End~
+
+	OUTER_SET Continuous_SharTeel = 1
+
+		INCLUDE ~Continuous_End/lib/Continuous_BCS.tph~
+		INCLUDE ~Continuous_End/lib/Continuous_DLG.tph~
+		INCLUDE ~Continuous_End/lib/Continuous_SharTeel.tph~
 
 /////////////////////////////////////////////////////////////////////////////
 

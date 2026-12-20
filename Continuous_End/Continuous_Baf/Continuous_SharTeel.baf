@@ -1,0 +1,37 @@
+IF
+	!InParty("ADAngel")
+	Global("ADMetAngelo","GLOBAL",0)
+	OR(2)
+		Dead("ADAngel")
+		Global("ADAngelSpawned","GLOBAL",0)
+	%jo_sht_gate%
+	Global("L#SharTeelSpawn1","GLOBAL",0)
+	Global("L#SharTeelSpawn2","GLOBAL",0)
+	BeenInParty("SharTeel")
+	!Dead("SharTeel")
+	!InMyArea("SharTeel")
+THEN
+	RESPONSE #100
+		SetInterrupt(FALSE)
+		SetGlobal("L#SharTeelSpawn%jo_sht_route%","GLOBAL",1)
+		MoveGlobal("AR0801","SharTeel",%jo_sht_point%)
+		ActionOverride("SharTeel",ChangeAIScript("L#SHT",OVERRIDE))
+		ActionOverride("SharTeel",ChangeAIScript("",CLASS))
+		ActionOverride("SharTeel",ChangeAIScript("",RACE))
+		ActionOverride("SharTeel",ChangeAIScript("",GENERAL))
+		ActionOverride("SharTeel",ChangeAIScript("",DEFAULT))
+		ActionOverride("SharTeel",SetDialog("L#SHT"))
+		ApplySpellRES("bdresurr","SharTeel")
+		SmallWait(1)
+		ReallyForceSpellDeadRES("bdrejuve","SharTeel")
+		ChangeEnemyAlly("SharTeel",NEUTRAL)
+		ChangeSpecifics("SharTeel",ALLIES)
+		ActionOverride("SharTeel",SetNumTimesTalkedTo(0))
+		ActionOverride("SharTeel",SetGlobal("KickedOut","LOCALS",0))
+		ActionOverride("SharTeel",CreateItem("L#SHTSW1",1,0,0))
+		ActionOverride("SharTeel",EquipItem("L#SHTSW1"))
+		%jo_sht_duel%
+		ActionOverride("SharTeel",Face(%jo_sht_facing%))%jo_sht_sounds%
+		SetInterrupt(TRUE)
+		Continue()
+END

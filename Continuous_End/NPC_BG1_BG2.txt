@@ -19,13 +19,13 @@
 - Kivan                        // Ok
 - Montaron                     // Ok
 - Region of terror             // Ok
+- Shar-Teel for BG2EE          // Ok
 - Tiax                         // Ok
 - Xan                          // Ok
 - Xzar                         // Ok
 - Yeslick                      // Ok
 
 - Quayle                               // No
-- Sharteel                             // No
 - Skie                                 // No
 - Verr'Sza                             // No
 - Walahnan                             // No

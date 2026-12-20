@@ -472,6 +472,16 @@ Same as Continuous_BCS.tph
 			END
 		END
 	// Faldorn BG2 END
+	// SharTeel BG2 START
+		PATCH_IF Continuous_SharTeel = 2 BEGIN
+			// Match only actor arguments. Keep resource names and quest globals intact.
+			COUNT_REGEXP_INSTANCES ~"L#SHT"~ jo_sharteel_matches
+			PATCH_IF jo_sharteel_matches > 0 BEGIN
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(ActionOverride\|AddXPObject\|BeenInParty\|CheckStatGT\|HPPercentLT\|NumDead\|NumDeadGT\|NumDeadLT\|IsGabber\|Kit\|ReallyForceSpell\|DisplayString\|ChangeGeneral\|CheckSpellState\|CutSceneId\|Dead\|DisplayStringHead\|FaceObject\|InActiveArea\|InMyArea\|InParty\|InPartyAllowDead\|IsOverMe\|MoveGlobalObject\|Name\|ReallyForceSpellDead\|See\|SetPlayerSound\|StartDialogNoSet\|StartDialogueNoSet\|StateCheck\)([ ]*"\)L#SHT"~ ~\1SharTeel"~
+				REPLACE_TEXTUALLY CASE_INSENSITIVE ~\(\b\(AreaCheckObject\|ApplySpellRES\|CreateCreatureObject\|CreateVisualEffectObject\|GiveItemCreate\|XEquipItem\|MoveGlobal\)("[^"]*",[ ]*\)"L#SHT"~ ~\1"SharTeel"~
+			END
+		END
+	// SharTeel BG2 END
 	// Xzar and Montaron share their script and dialogue names with their DVs.
 		PATCH_IF Continuous_XzarMontaron = 2 BEGIN
 			PATCH_PHP_EACH jo_xzm AS old_dv => actor BEGIN
